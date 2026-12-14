@@ -82,4 +82,90 @@ async function api(a, body){
 async function zagruzit(){
  const data = await api('state');
  if(data.error){ $('reysy').innerHTML='<div class="er">'+e(data.error)+'</div>'; return; }
- risuyOchered(data.zayavki, data.re
+ risuyOchered(data.zayavki, data.reysy);
+ risuyReysy(data.reysy, data.zayavki);
+}
+
+// ===== Очередь заявок на рассмотрении =====
+function risuyOchered(zayavki, reysy){
+ const och = zayavki.filter(z=>z.status==='НА РАССМОТРЕНИИ');
+ let html = '<div class="card"><h2>📋 Заявки на рассмотрении ('+och.length+')</h2>';
+ if(!och.length) html += '<p class="m">Очереди нет.</p>';
+ och.forEach(z=>{
+  const pod = reysy.filter(r=>r.napr===z.napr && new Date(String(r.data).replace(' ','T'))>new Date()
+    && Number(z.g)<=Number(r.lim_g)-Number(r.g) && Number(z.v)<=Number(r.lim_v)-Number(r.v))
+    .sort((a,b)=>new Date(a.data)-new Date(b.data));
+  let sel;
+  if(pod.length){
+   sel = '<select id="sel_'+z.nomer+'">' + pod.map(r=>
+     '<option value="'+r.id+'">'+dt(r.data)+' ('+e(r.tip)+') — своб. '+kg(r.lim_g-r.g)+' кг / '+m3(r.lim_v-r.v)+' м³</option>').join('') +
+     '</select> <button class="a" style="padding:6px 10px" onclick="naznachit(\''+z.nomer+'\')">Назначить рейс</button>';
+  } else { sel = '<span class="er" style="margin:0">Нет рейсов со свободным местом</span>'; }
+  const sost = safeSost(z.sost);
+  html += '<div class="row"><div><b>'+e(z.nomer)+'</b> · '+e(z.imya)+', '+e(z.kont)+'<br>'+
+   '<small>'+sost+'<br>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.napr)+'</small></div>'+
+   '<div>'+sel+' <button class="r" onclick="otklonit(\''+z.nomer+'\')">Отклонить</button></div></div>';
+ });
+ html += '</div>';
+ $('ochered').innerHTML = html;
+}
+
+// ===== Список рейсов =====
+function risuyReysy(reysy, zayavki){
+ $('reysy').innerHTML = reysy.slice().sort((a,b)=> (a.napr>b.napr?1:-1) || (new Date(a.data)-new Date(b.data))).map(r=>{
+  const zs = zayavki.filter(z=>z.reys_id==r.id);
+  const rows = zs.map(z=>{
+   const knop = z.status==='ПОДТВЕРЖДЕНА' ? '<button class="r" onclick="otmena(\''+e(z.nomer)+'\')">Отменить</button>' : '';
+   return '<div class="row"><div><b>'+e(z.nomer)+'</b> · '+e(z.imya)+', '+e(z.kont)+'<br>'+
+    '<small>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.status)+'<br>'+safeSost(z.sost)+'</small></div>'+
+    '<div>'+knop+'</div></div>';
+  }).join('');
+  const svG=Number(r.lim_g)-Number(r.g), svV=Number(r.lim_v)-Number(r.v);
+  return '<div class="card"><h2>'+e(r.napr)+' · '+dt(r.data)+' · '+e(r.tip)+'</h2>'+
+   'Занято: <b>'+kg(r.g)+' кг / '+m3(r.v)+' м³</b> из '+kg(r.lim_g)+' / '+m3(r.lim_v)+'<br>'+
+   'Осталось: <b>'+kg(svG)+' кг / '+m3(svV)+' м³</b>'+((svG<=0||svV<=0)?' — <b>рейс заполнен</b>':'')+'<br>'+
+   '<small>Задать занятость для демо:</small> <input id="zk'+r.id+'" type="number" step="0.1" style="width:90px" placeholder="кг"> '+
+   '<input id="zm'+r.id+'" type="number" step="0.01" style="width:90px" placeholder="м³"> '+
+   '<button onclick="ustZanyato('+r.id+')">Задать</button> <button class="r" onclick="udalitReys('+r.id+')">Удалить рейс</button>'+
+   (rows || '<p class="m">Заявок на рейсе нет</p>')+'</div>';
+ }).join('');
+}
+
+function safeSost(s){ try{ const a=JSON.parse(s); return Array.isArray(a)?a.map(e).join('; '):e(s); }catch(x){ return e(s); } }
+
+// ===== Действия =====
+async function naznachit(nomer){
+ const rv = +$('sel_'+nomer).value;
+ const res = await api('naznachit', {nomer, reys_id: rv});
+ if(res.error) alert(res.error);
+ zagruzit();
+}
+async function otklonit(nomer){ await api('otklonit', {nomer}); zagruzit(); }
+async function otmena(nomer){ await api('otmena', {nomer}); zagruzit(); }
+async function udalitReys(id){
+ if(!confirm('Удалить рейс?')) return;
+ const res = await api('udalit_reys', {id});
+ if(res.error) alert(res.error);
+ zagruzit();
+}
+async function ustZanyato(id){
+ const g = Math.round(+$('zk'+id).value * 1000);
+ const v = Math.round(+$('zm'+id).value * 1e6);
+ if(!(g>=0) || !(v>=0)){ alert('Введите неотрицательные числа.'); return; }
+ await api('ust_zanyato', {id, g, v});
+ zagruzit();
+}
+async function sozdatReys(){
+ const res = await api('sozdat_reys', {napr:$('nrN').value, data:$('nrD').value, tip:$('nrT').value, lim_g:+$('nrKg').value*1000, lim_v:+$('nrM3').value*1e6});
+ $('nrMsg').innerHTML = res.error ? '<div class="er">'+e(res.error)+'</div>' : '<div class="ok">Рейс создан.</div>';
+ if(!res.error) zagruzit();
+}
+async function sbrosDemo(){
+ if(!confirm('Сбросить все данные к демо-состоянию?')) return;
+ await api('sbros'); zagruzit();
+}
+
+// ===== Старт =====
+if(sessionStorage.getItem('disp_ok')==='1') pokazatPanel();
+</script>
+</body></html>
