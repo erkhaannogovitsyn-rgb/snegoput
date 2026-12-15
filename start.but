@@ -1,0 +1,24 @@
+@echo off
+chcp 65001 >nul
+title Snegoput server
+cd /d "C:\OSPanel\home\example.local"
+if not exist "C:\OSPanel\modules\PHP-8.3\php.exe" (
+  echo [!] Ne nayden PHP-8.3. Prover papku C:\OSPanel\modules\PHP-8.3
+  pause
+  exit /b 1
+)
+netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
+if errorlevel 1 (
+  echo [i] MySQL ne zapushen - server budet pisat v faylovuyu BD na diske PK ^(tozhe nastoyashchiy server^).
+  echo     Dlya MySQL: OSPanel - Moduli - MySQL-8.0 zelyonyy, zatem perezapusti etot bat.
+) else (
+  echo [ok] MySQL slushaet 3306 - dannye pojdut v bazu snegoput.
+)
+start "snegoput-php" /min "C:\OSPanel\modules\PHP-8.3\php.exe" -S 127.0.0.1:8000 -t "C:\OSPanel\home\example.local"
+timeout /t 2 /nobreak >nul
+start "" "http://127.0.0.1:8000/index.html"
+echo.
+echo Sayt: http://127.0.0.1:8000  - okno PHP sverhnuto, ne zakryvay ego.
+echo Dannye na diske PK: MySQL snegoput libo example.local\data\snegoput.json
+echo Ostanovit: zakroy minimizirovannoe okno "snegoput-php".
+pause

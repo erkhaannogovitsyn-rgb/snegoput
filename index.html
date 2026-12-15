@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Снего-Путь — доставка грузов из Якутска по зимникам в северные улусы. Единый кабинет заказчика и диспетчера на настоящем сервере со встроенной приёмочной проверкой.">
+<title>Снего-Путь · Единый кабинет</title>
+<style>
+:root{
+  --night:#060f1d; --deep:#0a1a2c; --panel:#0e2438; --panel2:#123049;
+  --line:#1d3d5c; --line2:#2b567e;
+  --ice:#8fdcff; --cyan:#25c9ee; --aurora:#3df2a6; --violet:#8b6cff;
+  --amber:#ffb224; --danger:#ff4d61; --magenta:#ff5fa2; --info:#4aa8ff;
+  --snow:#eef7ff; --text:#e8f3fc; --muted:#9db6cb; --dim:#6d8aa3;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+  --sans:system-ui,"Segoe UI",Roboto,sans-serif;
+  --r:14px; --navh:64px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 var(--sans);color:var(--text);background:var(--night);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(42% 34% at 18% 12%, rgba(61,242,166,.16), transparent 62%),
+    radial-gradient(38% 30% at 78% 8%, rgba(139,108,255,.18), transparent 60%),
+    radial-gradient(46% 36% at 62% 42%, rgba(37,201,238,.12), transparent 64%),
+    radial-gradient(30% 26% at 8% 68%, rgba(74,168,255,.10), transparent 60%),
+    linear-gradient(180deg,#081527 0%, #060f1d 55%, #04090f 100%);
+  animation:aurora 26s ease-in-out infinite alternate;}
+@keyframes aurora{0%{transform:translate3d(0,0,0) rotate(0deg);filter:hue-rotate(0deg)}100%{transform:translate3d(2%,1.5%,0) rotate(1.2deg);filter:hue-rotate(-14deg)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--night)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--line2),var(--cyan));border-radius:8px;border:2px solid var(--night)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--aurora))}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) var(--night)}
+::selection{background:rgba(61,242,166,.35)}
+a{color:var(--ice)}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--text);background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;max-width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input::placeholder{color:var(--dim)}
+label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.mono{font-family:var(--mono)}
+small,.m{color:var(--muted)}
+.hid{display:none!important}
+header{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--navh);display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(6,15,29,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;white-space:nowrap}
+.brand .flake{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--cyan),var(--aurora));color:#04222b;box-shadow:0 0 18px rgba(61,242,166,.35)}
+nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:999px;white-space:nowrap;font-weight:600;transition:.2s}
+nav button:hover{color:var(--snow);border-color:var(--line2)}
+nav button.on{color:#04222b;background:linear-gradient(135deg,var(--aurora),var(--cyan));box-shadow:0 4px 18px rgba(37,201,238,.35)}
+.iconbtn{background:var(--panel2);border:1px solid var(--line2);color:var(--ice);border-radius:999px;width:38px;height:38px;font-size:17px;flex:none;transition:.2s}
+.iconbtn:hover{border-color:var(--aurora);box-shadow:0 0 14px rgba(61,242,166,.35)}
+#conn{display:flex;align-items:center;gap:7px;font-size:12px;font-family:var(--mono);border:1px solid var(--line2);border-radius:999px;padding:6px 12px;white-space:nowrap;color:var(--muted);background:transparent;transition:.2s;flex:none}
+#conn:hover{border-color:var(--cyan)}
+#conn .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
+#conn.mysql .dot{background:var(--aurora);box-shadow:0 0 8px var(--aurora)}
+#conn.mysql{color:var(--aurora)}
+#conn.file .dot{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#conn.file{color:var(--cyan)}
+#conn.demo .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+#conn.demo{color:var(--amber)}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:calc(var(--navh) + 22px) 18px 60px}
+#modeBar{border:1px solid rgba(255,178,36,.5);background:rgba(255,178,36,.09);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+#modeBar.down{border-color:rgba(255,77,97,.55);background:rgba(255,77,97,.10)}
+#modeBar code{display:block;font-family:var(--mono);font-size:12.5px;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto;color:var(--ice)}
+#modeBar .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#coach{border:1px solid rgba(37,201,238,.5);background:linear-gradient(150deg,rgba(37,201,238,.10),rgba(139,108,255,.08));border-radius:var(--r);padding:16px 18px;margin-bottom:18px}
+#coach h2{margin:0 0 8px;color:var(--ice);font-size:16px}
+#coach p{margin:6px 0;color:var(--muted);font-size:13.5px}
+#coach .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:center;margin-bottom:26px}
+.kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--aurora);font-weight:700}
+.hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:10px 0 12px;font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--ice),var(--aurora));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:52ch;margin:0 0 16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--ice);background:rgba(37,201,238,.07)}
+.chip.g{color:var(--aurora);border-color:rgba(61,242,166,.4);background:rgba(61,242,166,.08)}
+.chip.a{color:var(--amber);border-color:rgba(255,178,36,.4);background:rgba(255,178,36,.08)}
+.chip button{background:none;border:0;color:inherit;padding:0 0 0 6px;font-weight:700}
+.mapwrap{border:1px solid var(--line);border-radius:var(--r);padding:10px;background:linear-gradient(160deg,rgba(18,48,73,.75),rgba(10,26,44,.9));box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(143,220,255,.12)}
+.mapwrap svg{width:100%;height:auto;display:block}
+.route{stroke-dasharray:6 7;animation:dash 3.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.card{background:linear-gradient(165deg,rgba(18,48,73,.66),rgba(12,32,52,.86));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 14px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(143,220,255,.08)}
+.card h2{font-size:16px;margin:0 0 12px;color:var(--ice);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h2 .num{font-family:var(--mono);font-size:12px;color:#04222b;background:linear-gradient(135deg,var(--aurora),var(--cyan));width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:700;flex:none}
+.stepnote{font-size:12.5px;color:var(--dim);margin:-6px 0 12px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(29,61,92,.6);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.cartrow{transition:background .2s}
+.cartrow.dragover{outline:2px dashed var(--cyan);outline-offset:-2px;border-radius:10px;background:rgba(37,201,238,.06)}
+.drag{cursor:grab;color:var(--dim);font-size:16px;user-select:none;padding:0 2px}
+.drag:active{cursor:grabbing}
+.mini{background:var(--panel2);border:1px solid var(--line2);color:var(--ice);border-radius:6px;width:24px;height:24px;font-size:11px;padding:0}
+.mini:hover{border-color:var(--cyan)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.toolbar input{flex:1;min-width:150px}
+.selall{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:var(--muted);margin:0}
+.cbx{width:18px;height:18px;accent-color:var(--aurora);flex:none}
+.bulkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(61,242,166,.45);background:rgba(61,242,166,.08);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.dir{text-align:left;border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--deep);color:var(--text);transition:.2s;position:relative;overflow:hidden}
+.dir:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.dir.on{border-color:var(--aurora);box-shadow:0 0 0 1px var(--aurora),0 8px 26px rgba(61,242,166,.22)}
+.dir.on::after{content:"✓";position:absolute;top:10px;right:12px;color:var(--aurora);font-weight:800}
+.dir b{display:block;font-size:16px}
+.dir .mono{font-size:12px;color:var(--muted)}
+.dir .next{margin-top:8px;font-size:12px;color:var(--ice)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--deep);display:flex;flex-direction:column;gap:8px;transition:.2s}
+.item:hover{border-color:var(--line2);transform:translateY(-2px)}
+.item .emo{font-size:24px}
+.item b{font-size:14px;line-height:1.3}
+.item .brandline{font-size:12px;color:var(--ice);font-weight:700}
+.item .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.item .pack{font-size:11.5px;color:var(--muted)}
+.item .tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.tag.food{color:var(--aurora);border-color:rgba(61,242,166,.4)}
+.tag.fuel{color:var(--amber);border-color:rgba(255,178,36,.45)}
+.tag.house{color:var(--info);border-color:rgba(74,168,255,.45)}
+.tag.chem{color:var(--magenta);border-color:rgba(255,95,162,.5)}
+.tag.cold{color:var(--ice);border-color:rgba(143,220,255,.5)}
+.tag.freeze{color:var(--violet);border-color:rgba(139,108,255,.5)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ice);font-weight:700}
+.qty button:hover{border-color:var(--cyan)}
+.qty span{font-family:var(--mono);min-width:20px;text-align:center}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;color:#04222b;background:linear-gradient(135deg,var(--aurora),var(--cyan));box-shadow:0 6px 20px rgba(37,201,238,.28);transition:.15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ice);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--cyan)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.danger{background:linear-gradient(135deg,var(--danger),#ff7a5c);color:#2b070c;box-shadow:0 6px 20px rgba(255,77,97,.25)}
+.btn.warn{background:linear-gradient(135deg,var(--amber),#ffd36b);color:#3a2604}
+.okbox{border:1px solid rgba(61,242,166,.45);background:rgba(61,242,166,.10);border-radius:12px;padding:12px 14px;margin-top:10px}
+.erbox{border:1px solid rgba(255,77,97,.5);background:rgba(255,77,97,.10);border-radius:12px;padding:12px 14px;margin-top:10px;color:#ffd7dc}
+.warnbox{border:1px solid rgba(255,178,36,.5);background:rgba(255,178,36,.10);border-radius:12px;padding:12px 14px;margin-top:10px;color:#ffe6b8}
+.rules{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rule{font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.rule.bad{color:#ffc9cf}
+.rule.good{color:var(--aurora)}
+.rule.info{color:var(--ice)}
+.totals{font-family:var(--mono);font-size:13.5px}
+.totals .big{font-size:22px;color:var(--aurora);font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--aurora));transition:width .5s}
+.bar i.hot{background:linear-gradient(90deg,var(--amber),#ffd36b)}
+.bar i.full{background:repeating-linear-gradient(45deg,var(--danger) 0 6px,#b3202f 6px 12px)}
+.barlab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.status{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.st-review{color:var(--amber);border-color:rgba(255,178,36,.5);background:rgba(255,178,36,.1)}
+.st-ok{color:var(--aurora);border-color:rgba(61,242,166,.5);background:rgba(61,242,166,.1)}
+.st-no{color:var(--danger);border-color:rgba(255,77,97,.5);background:rgba(255,77,97,.1)}
+.st-cancel{color:var(--muted);border-color:var(--line2);background:rgba(157,182,203,.08)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--deep)}
+.kpi .v{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--ice)}
+.kpi.g .v{color:var(--aurora)} .kpi.a .v{color:var(--amber)} .kpi.v .v{color:var(--violet)}
+.kpi .l{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{color:var(--ice);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--deep)}
+td.mono{font-family:var(--mono)}
+.flight{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--deep);margin-bottom:12px}
+.flight h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.type{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid rgba(143,220,255,.45);color:var(--ice)}
+.type.nav{border-color:rgba(139,108,255,.5);color:var(--violet)}
+#storeLine{margin-bottom:14px}
+#chart svg{width:100%;height:auto;display:block}
+#chart text{font-family:var(--mono)}
+.diag{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.diag .t{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--deep)}
+.diag .t .ic{font-size:15px;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid}
+.diag .t.pass .ic{color:var(--aurora);border-color:rgba(61,242,166,.5)}
+.diag .t.fail .ic{color:var(--danger);border-color:rgba(255,77,97,.5)}
+.diag .t.warn .ic{color:var(--amber);border-color:rgba(255,178,36,.5)}
+.diag .t b{font-size:13.5px}
+.diag .t small{display:block}
+.batline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(29,61,92,.6);font-size:13px}
+.batline:last-child{border-bottom:0}
+.batline code{font-family:var(--mono);font-size:12px;color:var(--ice);background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:3px 7px;white-space:nowrap;flex:none}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:min(380px,92vw)}
+.toast{border-radius:12px;padding:12px 14px;font-size:13.5px;border:1px solid var(--line2);background:rgba(10,26,44,.95);backdrop-filter:blur(8px);box-shadow:0 12px 34px rgba(0,0,0,.5);animation:tin .25s ease;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toast.ok{border-color:rgba(61,242,166,.55)} .toast.er{border-color:rgba(255,77,97,.6)} .toast.info{border-color:rgba(74,168,255,.55)} .toast.warn{border-color:rgba(255,178,36,.55)}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#modal,#pmodal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(4,9,15,.72);backdrop-filter:blur(6px)}
+#modal .box,#pmodal .box{width:min(480px,94vw);max-height:88vh;overflow-y:auto;border:1px solid var(--line2);border-radius:16px;padding:20px;background:var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#modal h3,#pmodal h3{margin:0 0 8px;color:var(--ice)}
+#modal .acts,#pmodal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#dwScrim{position:fixed;inset:0;z-index:80;background:rgba(4,9,15,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.3s}
+#dwScrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;z-index:85;width:min(430px,94vw);background:linear-gradient(180deg,var(--panel),var(--deep));border-left:1px solid var(--line2);box-shadow:-30px 0 80px rgba(0,0,0,.55);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:20px}
+#drawer.open{transform:none}
+#drawer h3{margin:0 0 4px;color:var(--ice);font-size:18px}
+#drawer .close{position:sticky;top:0;float:right;background:var(--panel2);border:1px solid var(--line2);color:var(--ice);border-radius:8px;width:32px;height:32px}
+.tl{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.tl .step{display:flex;gap:10px;align-items:flex-start;padding:6px 0;position:relative}
+.tl .step::before{content:"";position:absolute;left:9px;top:26px;bottom:-6px;width:2px;background:var(--line)}
+.tl .step:last-child::before{display:none}
+.tl .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);background:var(--deep);flex:none;display:grid;place-items:center;font-size:10px;color:var(--dim)}
+.tl .step.done .dot{border-color:var(--aurora);color:var(--aurora)}
+.tl .step.now .dot{border-color:var(--amber);color:var(--amber);box-shadow:0 0 10px rgba(255,178,36,.5)}
+.tl .step.bad .dot{border-color:var(--danger);color:var(--danger)}
+.reveal{opacity:0;transform:translateY(14px);transition:.6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:22px 18px 34px;color:var(--dim);font-size:12.5px}
+footer .in{max-width:1120px;margin:0 auto;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.g3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.brand span.txt{display:none}.batline{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){body::before,.route,.pulse{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <div class="brand"><span class="flake">⛟</span><span class="txt">Снего-Путь</span></div>
+  <nav id="nav">
+    <button data-act="tab" data-tab="shop" class="on">Заказчик</button>
+    <button data-act="tab" data-tab="stat">Статус заявки</button>
+    <button data-act="tab" data-tab="disp">Диспетчер</button>
+    <button data-act="tab" data-tab="ref">Справка</button>
+  </nav>
+  <button class="iconbtn" data-act="run-tests" title="Запустить приёмочную проверку (15 тестов)">🩺</button>
+  <button id="conn" data-act="mode" title="Режим: настоящий сервер (MySQL или файловая БД) / демо. Клик — переключить."><span class="dot"></span><span id="connTxt">подключение…</span></button>
+</header>
+<main>
+  <div id="modeBar" class="hid">
+    <b id="mbTitle"></b> <span id="mbText"></span>
+    <code>start.bat  (двойной клик в папке example.local)</code>
+    <small>Сервер поднимется на 127.0.0.1:8000 и сам создаст базу. MySQL в OSPanel зелёный — записи в MySQL; выключен — в файловую БД на диске ПК. Оба варианта настоящие. Что делает каждая строка bat-файла — во вкладке «Справка».</small>
+    <div class="acts">
+      <button class="btn sm" data-act="retry">Повторить подключение</button>
+      <button class="btn ghost sm" data-act="bat">Скачать start.bat</button>
+      <button class="btn ghost sm" data-act="use-demo">Демо-режим без сервера</button>
+    </div>
+  </div>
+
+  <div id="coach" class="hid">
+    <h2>ℹ Что это за режим и зачем он нужен</h2>
+    <p>Сайт открыт <b>без сервера</b> (двойной клик по файлу или сервер не запущен), поэтому включён запасной демо-режим: база живёт в браузере, но все правила, расчёты и сценарии работают точно так же, как на сервере.</p>
+    <p>Это сделано специально: если с сервером что-то пойдёт не так на защите, преподаватель всё равно может сам пройти весь путь — заявка → очередь → назначение рейса → статус — и запустить встроенную проверку кнопкой 🩺 в шапке (15 тестов).</p>
+    <p>Настоящие записи на диске ПК включаются так: запусти <span class="mono">start.bat</span> в папке example.local (MySQL в OSPanel зелёный — записи в MySQL; выключен — в файловую БД сервера). Индикатор в шапке станет зелёным или бирюзовым.</p>
+    <div class="acts">
+      <button class="btn sm" data-act="run-tests">Запустить проверку сейчас</button>
+      <button class="btn ghost sm" data-act="bat">Скачать start.bat</button>
+      <button class="btn ghost sm" data-act="coach-ok">Понятно, скрыть</button>
+    </div>
+  </div>
+
+  <section id="p_shop">
+    <div class="hero">
+      <div class="reveal">
+        <div class="kicker">Якутск · зимники · навигация</div>
+        <h1>Грузы туда, где <em>дорога — это лёд</em></h1>
+        <p>Продукты, бытовые грузы и топливо в Верхоянск, Оймякон и Тикси. Рейс заполняется по весу и объёму: оплачивается больший из двух. Заявку подтверждает диспетчер — место резервируется в базе на сервере, а не «на словах».</p>
+        <div class="chips">
+          <span class="chip g" id="heroReys">— рейсов</span>
+          <span class="chip">3 направления</span>
+          <span class="chip a">лимит 4 т / 16 м³</span>
+          <span class="chip">прибытие +3 дня</span>
+        </div>
+      </div>
+      <div class="mapwrap reveal">
+        <svg viewBox="0 0 420 260" role="img" aria-label="Схема маршрутов из Якутска">
+          <defs>
+            <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3df2a6"/><stop offset="1" stop-color="#25c9ee"/></linearGradient>
+            <linearGradient id="gB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25c9ee"/><stop offset="1" stop-color="#8b6cff"/></linearGradient>
+            <linearGradient id="gC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#ffb224"/></linearGradient>
+          </defs>
+          <g stroke="#1d3d5c" stroke-width="1" opacity=".35"><path d="M0 60 H420 M0 130 H420 M0 200 H420 M70 0 V260 M140 0 V260 M210 0 V260 M280 0 V260 M350 0 V260"/></g>
+          <path class="route" d="M70 190 C 120 150, 150 110, 190 78" fill="none" stroke="url(#gA)" stroke-width="2.5"/>
+          <path class="route" d="M70 190 C 150 190, 230 160, 300 128" fill="none" stroke="url(#gB)" stroke-width="2.5"/>
+          <path class="route" d="M70 190 C 140 220, 260 220, 352 196" fill="none" stroke="url(#gC)" stroke-width="2.5"/>
+          <g font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9db6cb">
+            <circle cx="70" cy="190" r="7" fill="#3df2a6"/><circle class="pulse" cx="70" cy="190" r="12" fill="none" stroke="#3df2a6"/>
+            <text x="52" y="215" fill="#eef7ff" font-weight="700">ЯКУТСК</text>
+            <circle cx="190" cy="78" r="5.5" fill="#25c9ee"/><text x="160" y="62">ВЕРХОЯНСК · 670 км</text>
+            <circle cx="300" cy="128" r="5.5" fill="#8b6cff"/><text x="252" y="112">ОЙМЯКОН · 900 км</text>
+            <circle cx="352" cy="196" r="5.5" fill="#ffb224"/><text x="300" y="222">ТИКСИ · 1200 км</text>
+            <text x="14" y="24" fill="#6d8aa3">схема зимников, ориентировочно</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="card reveal"><h2><span class="num">1</span> Направление</h2><div class="grid g3" id="dirCards"></div></div>
+    <div class="card reveal"><h2><span class="num">2</span> Каталог товаров</h2>
+      <div class="stepnote">У каждой позиции — бренд, фасовка и срок годности. Кнопка «Подробнее» открывает полную карточку: производитель, сколько единиц в упаковке, цена за единицу, режим перевозки.</div>
+      <div class="grid g4" id="catalog"></div></div>
+    <div class="card reveal"><h2><span class="num">3</span> Свой груз</h2>
+      <div class="stepnote">Замерьте рулеткой упакованное место: вес в кг, объём в м³ (Д×Ш×В). Оба замера обязательны.</div>
+      <div class="grid g4">
+        <div><label>Вес, кг</label><input id="cgKg" type="number" min="0.1" step="0.1" value="13" style="width:100%"></div>
+        <div><label>Объём, м³</label><input id="cgM3" type="number" min="0.001" step="0.01" value="0.10" style="width:100%"></div>
+        <div><label>Режим</label><select id="cgReg" style="width:100%"><option value="обычный">обычный</option><option value="охлаждённый">охлаждённый (0…+4°C)</option><option value="заморозка">заморозка (−18°C)</option></select></div>
+        <div><label>Класс</label><select id="cgCls" style="width:100%"><option value="бытовое">бытовое</option><option value="бытовая химия">бытовая химия</option><option value="продукты">продукты</option><option value="топливо/уголь">топливо/уголь</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px">
+        <div style="flex:1;min-width:200px"><label>Что везём (необязательно)</label><input id="cgName" placeholder="Напр. коробка с инструментом" style="width:100%"></div>
+        <button class="btn" data-act="add-custom">+ Добавить свой груз</button>
+        <button class="btn ghost sm" data-act="fill-scenario">Пример: 40 кг / 0,2 м³</button>
+      </div>
+      <div class="rules" id="rulesBox"></div></div>
+    <div class="card reveal"><h2><span class="num">4</span> Заявка</h2>
+      <div class="stepnote">Строки состава можно перетаскивать за ⠿ или двигать стрелками — порядок попадёт в заявку.</div>
+      <div id="cart"></div>
+      <div class="grid g3" style="margin-top:12px">
+        <div><label>Имя</label><input id="imya" placeholder="Как к вам обращаться" style="width:100%"></div>
+        <div><label>Контакт *</label><input id="kont" placeholder="Телефон или почта" style="width:100%"></div>
+        <div class="totals" id="totalsBox" style="align-self:end"></div>
+      </div>
+      <label style="display:flex;gap:9px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--muted);margin-top:12px">
+        <input type="checkbox" id="consent" style="margin-top:3px">
+        В грузе нет запрещённого к перевозке; согласен на обработку контактных данных</label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="submitBtn" data-act="submit">Отправить заявку на рассмотрение</button>
+        <small id="submitHint"></small></div>
+      <div id="submitOk" class="hid okbox"></div><div id="msg"></div></div>
+  </section>
+
+  <section id="p_stat" class="hid">
+    <div class="card reveal"><h2>🔎 Статус заявки</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="statNomer" placeholder="Номер заявки, напр. ЗА-123456" style="flex:1;min-width:220px">
+        <button class="btn" data-act="check-stat">Проверить</button></div>
+      <div id="statOut"></div></div>
+    <div class="card reveal"><h2>📋 Все заявки (демо-режим)</h2>
+      <div class="stepnote">Демо-режим: список показывает все заявки. В реальной системе гость видит только свою по номеру и контакту. Отклонённые и отменённые записи можно удалить (🗑).</div>
+      <div class="toolbar">
+        <input id="statSearch" placeholder="Поиск: номер, имя, контакт, направление">
+        <select id="statFilter"><option value="">все статусы</option><option>НА РАССМОТРЕНИИ</option><option>ПОДТВЕРЖДЕНА</option><option>ОТКЛОНЕНА</option><option>ОТМЕНЕНА</option></select>
+        <select id="statSort"><option value="new">сначала новые</option><option value="old">сначала старые</option><option value="sum">по сумме</option><option value="nomer">по номеру</option></select>
+      </div>
+      <div class="toolbar">
+        <input id="viewName" placeholder="Имя сохранённого вида" style="flex:1;min-width:150px">
+        <button class="btn ghost sm" data-act="view-save">Сохранить вид</button>
+      </div>
+      <div id="views" class="chips" style="margin-bottom:10px"></div>
+      <div id="statList"></div></div>
+  </section>
+
+  <section id="p_disp" class="hid">
+    <div id="dispLogin" class="card reveal" style="max-width:460px"><h2>🔐 Вход диспетчера</h2>
+      <div class="grid" style="gap:10px">
+        <div><label>Логин</label><input id="lg" style="width:100%" autocomplete="username"></div>
+        <div><label>Пароль</label><input id="ps" type="password" style="width:100%" autocomplete="current-password"></div></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" data-act="disp-login">Войти</button><span class="chip">демо: dispetcher / disp2024</span></div>
+      <div id="lgErr"></div></div>
+    <div id="dispPanel" class="hid">
+      <div id="storeLine"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card reveal"><h2>📊 Загрузка флота</h2>
+        <div class="stepnote">Сплошные полосы — вес, штрихованные — объём. Цвет = направление, подпись = процент занятости.</div>
+        <div id="chart"></div><div id="legend" class="chips" style="margin-top:10px"></div></div>
+      <div class="card reveal"><h2>🚚 Создать рейс</h2>
+        <div class="grid g4">
+          <div><label>Направление</label><select id="nrN" style="width:100%"></select></div>
+          <div><label>Дата выезда из Якутска</label><input id="nrD" type="date" style="width:100%"></div>
+          <div><label>Тип транспорта</label><select id="nrT" style="width:100%"><option>зимник</option><option>навигация</option></select></div>
+          <div><label>Лимит веса, кг</label><input id="nrKg" type="number" value="4000" style="width:100%"></div>
+          <div><label>Лимит объёма, м³</label><input id="nrM3" type="number" step="0.1" value="16" style="width:100%"></div></div>
+        <div class="stepnote" style="margin-top:10px">Груз прибывает в пункт выдачи через 3 дня после выезда. Лимиты по умолчанию: 4 000 кг и 16 м³.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" data-act="create-reys">Создать</button>
+          <button class="btn danger sm" data-act="reset-demo">Сбросить демо-данные</button>
+          <button class="btn ghost sm" data-act="disp-logout">Выйти</button></div>
+        <div id="nrMsg"></div></div>
+      <div class="card reveal"><h2>📥 Очередь на рассмотрении <span class="chip a" id="qCount">0</span></h2>
+        <div class="toolbar">
+          <input id="qSearch" placeholder="Поиск по номеру, имени, контакту">
+          <select id="qDir"><option value="">все направления</option></select>
+          <label class="selall"><input type="checkbox" id="selAll" class="cbx"> все</label></div>
+        <div id="bulkbar" class="bulkbar hid">
+          <b id="bulkCount">0 выбрано</b>
+          <button class="btn sm" data-act="bulk-assign">Назначить всем ближайший рейс</button>
+          <button class="btn danger sm" data-act="bulk-reject">Отклонить выбранные</button>
+          <button class="btn ghost sm" data-act="bulk-clear">Снять выделение</button></div>
+        <div id="queue"></div></div>
+      <div class="card reveal"><h2>🗓 Рейсы и загрузка</h2><div id="flights"></div></div>
+    </div>
+  </section>
+
+  <section id="p_ref" class="hid">
+    <div class="card reveal"><h2>🩺 Приёмочная проверка (для преподавателя)</h2>
+      <div class="stepnote">Пятнадцать тестов прогоняются на том backend, который сейчас активен (MySQL, файловая БД сервера или демо-БД). Пробные записи создаются и убираются автоматически, рабочие данные не трогаются.</div>
+      <button class="btn" data-act="run-tests" id="testBtn">Запустить полную проверку</button>
+      <div id="diagOut"></div></div>
+    <div class="card reveal"><h2>🧾 Программа ручных испытаний</h2>
+      <div class="stepnote">Что ещё проверить руками, по шагам, с ожидаемым результатом.</div>
+      <div class="rules">
+        <div class="rule good">1 · Уголь + продукты в одной заявке → заявка проходит, появляется ℹ-подсказка про герметичную тару (запрет снят).</div>
+        <div class="rule bad">2 · Охлаждённый товар + заморозка в одной заявке → ⛔ и кнопка отправки заблокирована: разные температурные зоны.</div>
+        <div class="rule bad">3 · Продукты + порошок Persil → ⛔ (бытовая химия и продукты несовместимы); после удаления порошка заявка проходит.</div>
+        <div class="rule bad">4 · Свой груз класса «топливо/уголь» с режимом «заморозка» → ⛔: топливо возят только в обычном режиме.</div>
+        <div class="rule good">5 · Свой груз 40 кг / 0,20 м³, Верхоянск → итого ровно 9 080 ₽ (оплачивается больший из вес/объём).</div>
+        <div class="rule good">6 · Лёгкий, но объёмный груз (10 кг / 1 м³) → доставка 45 400 ₽: платим по объёму, а не по весу.</div>
+        <div class="rule bad">7 · Пустой груз или контакт короче 5 символов → сервер отклоняет заявку с понятной ошибкой.</div>
+        <div class="rule good">8 · Две вкладки назначают последний свободный рейс одновременно → подтверждается ровно одна, вторая получает «места не хватило».</div>
+        <div class="rule good">9 · Отмена подтверждённой заявки → вес/объём возвращаются в рейс; повторная отмена ничего не меняет.</div>
+        <div class="rule bad">10 · Удалить рейс с подтверждённой заявкой → ошибка; после отмены заявки рейс удаляется.</div>
+        <div class="rule good">11 · Перезагрузка ПК и повторный start.bat → заявки и рейсы на месте (данные на диске сервера).</div>
+        <div class="rule good">12 · Поиск, фильтр, сортировка, сохранённые виды, массовое назначение и перетаскивание состава → всё работает без перезагрузки страницы.</div>
+      </div></div>
+    <div class="card reveal"><h2>🖥 Что такое start.bat и зачем он нужен</h2>
+      <div class="stepnote">Это обычный текстовый файл-команда для Windows. Двойной клик по нему запускает настоящий сервер на твоём ПК — без него PHP-код не выполняется, и сайт работал бы только в демо-режиме.</div>
+      <div class="batline"><code>@echo off</code><span>не показывать сами команды в консоли, только сообщения.</span></div>
+      <div class="batline"><code>chcp 65001</code><span>включить UTF-8, чтобы кириллица в консоли не была «кракозябрами».</span></div>
+      <div class="batline"><code>cd /d …example.local</code><span>перейти в папку проекта, где лежат index.html и api.php.</span></div>
+      <div class="batline"><code>netstat … :3306</code><span>проверить, слушает ли MySQL; если нет — сервер возьмёт файловую БД на диске (тоже настоящую).</span></div>
+      <div class="batline"><code>start /min php.exe -S 127.0.0.1:8000 -t …</code><span>поднять PHP-сервер в свёрнутом окне: он выполняет api.php и отдаёт сайт по адресу 127.0.0.1:8000.</span></div>
+      <div class="batline"><code>timeout /t 2</code><span>подождать две секунды, пока сервер стартует.</span></div>
+      <div class="batline"><code>start http://127.0.0.1:8000/index.html</code><span>открыть сайт в браузере уже через сервер, а не как файл.</span></div>
+      <div class="batline"><code>pause</code><span>оставить окно открытым, чтобы было видно сообщения; закрыть окно PHP = остановить сервер.</span></div>
+      <div class="rules">
+        <div class="rule good">✅ Данные при этом лежат на диске ПК: MySQL-база snegoput либо example.local\data\snegoput.json — и переживают перезагрузку.</div>
+        <div class="rule info">ℹ Двойной клик по index.html без bat-файла = демо-режим в браузере: удобно показать логику, но это не серверные записи.</div>
+      </div></div>
+    <div class="card reveal"><h2>📍 Пункты выдачи</h2><div class="grid g3" id="pointList"></div></div>
+    <div class="card reveal"><h2>💰 Тарифы доставки</h2><table id="tarTable"></table>
+      <div class="stepnote" style="margin-top:10px">Доставка = больший из (вес × ₽/кг) и (объём × ₽/м³). Пример приёмки: 40 кг / 0,20 м³ в Верхоянск = <b class="mono" style="color:var(--aurora)">9 080 ₽</b>.</div></div>
+    <div class="card reveal"><h2>🧊 Саннормы и совместимость</h2>
+      <div class="rules">
+        <div class="rule good">✅ Уголь/топливо + продукты — разрешено: уголь в заводском мешке, продукты в герметичной таре; соседство допустимо.</div>
+        <div class="rule good">✅ Бытовое не-химическое (подгузники, вещи) + продукты — разрешено.</div>
+        <div class="rule bad">⛔ Охлаждённый (0…+4°C) и заморозка (−18°C) в одной заявке — разные температурные зоны, оформляются отдельно.</div>
+        <div class="rule bad">⛔ Продукты + бытовая химия (порошок, чистящие) — запахи и загрязнение, только отдельными заявками.</div>
+        <div class="rule bad">⛔ Топливо/уголь в режиме «охлаждённый» или «заморозка» — топливо возят только в обычном режиме.</div>
+      </div></div>
+    <div class="card reveal"><h2>🧪 Сценарий приёмки (для защиты)</h2>
+      <div class="rules">
+        <div class="rule good">1 · Заказчик: свой груз 40 кг / 0,20 м³, Верхоянск → итого 9 080 ₽ → отправить.</div>
+        <div class="rule good">2 · Диспетчер: первый рейс заполнен (3 900 кг / 15,85 м³) → назначить второй рейс.</div>
+        <div class="rule good">3 · Гонка: две вкладки назначают последний свободный рейс одновременно — пройдёт только одна (MySQL: FOR UPDATE; файловая БД: flock).</div>
+        <div class="rule good">4 · Отмена подтверждённой заявки возвращает вес/объём в рейс; повторная отмена ничего не меняет (идемпотентность).</div>
+        <div class="rule good">5 · Рейс с подтверждёнными заявками удалить нельзя — сервер вернёт ошибку.</div>
+        <div class="rule good">6 · Перезагрузка ПК: заявки и рейсы на месте — они на диске сервера, а не в браузере.</div></div>
+      <button class="btn sm" data-act="fill-scenario" style="margin-top:12px">Заполнить сценарий в витрине</button></div>
+    <div class="card reveal"><h2>💾 Где живут данные</h2><div id="whereData" class="rules"></div></div>
+  </section>
+</main>
+<footer><div class="in">
+  <span>⛟ Снего-Путь · учебная практика, кейс 2 · PHP-сервер + MySQL/файловая БД + vanilla JS</span>
+  <span>код: <a href="https://github.com/erkhaannogovitsyn-rgb/snegoput" target="_blank" rel="noopener">github.com/…/snegoput</a></span>
+</div></footer>
+<div id="toasts"></div>
+<div id="dwScrim" data-act="dw-close"></div>
+<aside id="drawer" aria-label="Детали заявки"><button class="close" data-act="dw-close">✕</button><div id="dwBody"></div></aside>
+<div id="modal" class="hid"><div class="box"><h3 id="mTitle"></h3><div id="mText" class="m"></div>
+  <div class="acts"><button class="btn ghost" data-act="modal-no">Отмена</button><button class="btn danger" data-act="modal-yes">Подтвердить</button></div></div></div>
+<div id="pmodal" class="hid"><div class="box"><h3 id="pmTitle"></h3><div id="pmBody"></div>
+  <div class="acts"><button class="btn ghost" data-act="pm-close">Закрыть</button><button class="btn" id="pmAdd">В заявку</button></div></div></div>
+
+<script>
+'use strict';
+const API='api.php';
+const NAP=['Верхоянск','Оймякон','Тикси'];
+const TAR={'Верхоянск':[227,45400],'Оймякон':[300,60000],'Тикси':[400,80000]};
+const KM={'Верхоянск':670,'Оймякон':900,'Тикси':1200};
+const POINTS={'Верхоянск':'п. Верхоянск, ул. Центральная, 12','Оймякон':'п. Оймякон, ул. Таёжная, 5','Тикси':'п. Тикси, ул. Портовая, 3'};
+const W_HUES=['#3df2a6','#25c9ee','#8b6cff'], V_HUES=['#ffb224','#4aa8ff','#ff5fa2'];
+const GOODS=[
+ {n:'Масло сливочное 82,5%',brand:'Экомилк',maker:'ООО «Экомилк», Московская обл.',pack:'ящик 20 × 500 г',units:'20 фольгированных брикетов',p:1450,g:10500,v:35000,cls:'продукты',reg:'охлаждённый',shelf:'90 сут при 0…+4 °C',emo:'🧈',unit:'72,5 ₽ / брикет'},
+ {n:'Яйца куриные С1',brand:'Окское',maker:'Птицефабрика «Окская», Владимирская обл.',pack:'лоток 30 шт в коробке',units:'30 яиц',p:320,g:2100,v:12000,cls:'продукты',reg:'охлаждённый',shelf:'25 сут при 0…+20 °C',emo:'🥚',unit:'10,7 ₽ / яйцо'},
+ {n:'Мука пшеничная в/с',brand:'Увелка',maker:'ООО «Ресурс», Челябинская обл.',pack:'пакет 2 кг',units:'1 пакет',p:130,g:2000,v:4000,cls:'продукты',reg:'обычный',shelf:'12 мес',emo:'🌾',unit:'65 ₽ / кг'},
+ {n:'Сахар-песок',brand:'Чайкофский',maker:'ООО «Чайкофский», Пермский край',pack:'пакет 1 кг',units:'1 пакет',p:90,g:1000,v:2000,cls:'продукты',reg:'обычный',shelf:'24 мес',emo:'🍬',unit:'90 ₽ / кг'},
+ {n:'Тушёнка говяжья ГОСТ',brand:'Гродфуд',maker:'ООО «Гродфуд», Гродно, Беларусь',pack:'ящик 24 × 338 г',units:'24 банки',p:4320,g:8600,v:16000,cls:'продукты',reg:'обычный',shelf:'36 мес',emo:'🥫',unit:'180 ₽ / банка'},
+ {n:'Молоко сгущённое с сахаром',brand:'Алексеевское',maker:'ООО «Алексеевское молоко», Московская обл.',pack:'ящик 24 × 380 г',units:'24 банки',p:2640,g:9600,v:14000,cls:'продукты',reg:'обычный',shelf:'12 мес',emo:'🥛',unit:'110 ₽ / банка'},
+ {n:'Рис круглозёрный',brand:'Мистраль',maker:'ООО «Мистраль Трейд», Москва',pack:'пакет 1 кг',units:'1 пакет',p:130,g:1000,v:2000,cls:'продукты',reg:'обычный',shelf:'18 мес',emo:'🍚',unit:'130 ₽ / кг'},
+ {n:'Чай чёрный листовой',brand:'Greenfield',maker:'ООО «Орими», Ленинградская обл.',pack:'пачка 100 г',units:'1 пачка',p:160,g:100,v:1000,cls:'продукты',reg:'обычный',shelf:'24 мес',emo:'🍵',unit:'160 ₽ / 100 г'},
+ {n:'Вода питьевая негазированная',brand:'Шишкин Лес',maker:'ООО «Шишкин Лес», Московская обл.',pack:'упаковка 6 × 1,5 л',units:'6 бутылок',p:240,g:9200,v:12000,cls:'продукты',reg:'обычный',shelf:'12 мес',emo:'💧',unit:'40 ₽ / бутылка'},
+ {n:'Уголь каменный ДПК',brand:'Кузбассразрезуголь',maker:'АО «УК «Кузбассразрезуголь», Кемеровская обл.',pack:'мешок 25 кг',units:'1 мешок',p:350,g:25000,v:50000,cls:'топливо/уголь',reg:'обычный',shelf:'не ограничен',emo:'⚫',unit:'14 ₽ / кг'},
+ {n:'Порошок стиральный Color',brand:'Persil',maker:'Henkel, Россия',pack:'коробка 3 кг',units:'1 коробка',p:450,g:3000,v:6000,cls:'бытовое',chem:true,reg:'обычный',shelf:'36 мес',emo:'🧺',unit:'150 ₽ / кг'},
+ {n:'Подгузники Classic 4 (7–18 кг)',brand:'Huggies',maker:'Kimberly-Clark, Россия',pack:'упаковка 62 шт',units:'62 шт',p:1450,g:2600,v:40000,cls:'бытовое',reg:'обычный',shelf:'36 мес',emo:'👶',unit:'23,4 ₽ / шт'}
+];
+const $=id=>document.getElementById(id);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kg=g=>(Number(g)/1000).toLocaleString('ru-RU',{maximumFractionDigits:3});
+const m3=v=>(Number(v)/1e6).toLocaleString('ru-RU',{maximumFractionDigits:4});
+const rub=x=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+const pd=s=>new Date(String(s).replace(' ','T'));
+const dt=s=>{const d=pd(s);return isNaN(d)?String(s):d.toLocaleDateString('ru-RU');};
+const plus3=s=>{const d=pd(s);if(isNaN(d))return '—';d.setDate(d.getDate()+3);return d.toLocaleDateString('ru-RU');};
+const sqlDate=d=>d.toISOString().slice(0,19).replace('T',' ');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let S={reysy:[],zayavki:[]}, EFF='down', INFO=null;
+let MODE=sessionStorage.getItem('sp_mode')||(location.protocol==='file:'?'demo':'server');
+let curDir='Верхоянск', cart=[], selStat=null, modalCb=null, undoStack=[], selSet=new Set(), dragIdx=null, testing=false, pmIdx=null;
+const bootPersist=!!localStorage.getItem('sp_persist');
+localStorage.setItem('sp_persist',String(Date.now()));
+try{cart=JSON.parse(sessionStorage.getItem('sp_cart')||'[]');if(!Array.isArray(cart))cart=[];}catch(x){cart=[];}
+const saveCart=()=>sessionStorage.setItem('sp_cart',JSON.stringify(cart));
+const isServer=()=>EFF==='mysql'||EFF==='file';
+const engineLabel=()=>EFF==='mysql'?'MySQL':EFF==='file'?'файловая БД сервера':EFF==='demo'?'демо-БД браузера':'нет связи';
+
+function toast(msg,type,undoFn){
+  const t=document.createElement('div');t.className='toast '+(type||'info');
+  const span=document.createElement('span');span.innerHTML=msg;span.style.flex='1';t.appendChild(span);
+  if(undoFn){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='Отменить';
+    b.onclick=()=>{undoFn();t.remove();};t.appendChild(b);}
+  $('toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='.4s';setTimeout(()=>t.remove(),400);},undoFn?7000:4200);
+}
+function confirmBox(title,text,cb){$('mTitle').textContent=title;$('mText').innerHTML=text;modalCb=cb;$('modal').classList.remove('hid');}
+function openDrawer(n){selStat=n;renderDrawer();$('drawer').classList.add('open');$('dwScrim').classList.add('open');}
+function closeDrawer(){$('drawer').classList.remove('open');$('dwScrim').classList.remove('open');}
+function openProd(i){
+  pmIdx=i;const g=GOODS[i];
+  $('pmTitle').textContent=g.emo+' '+g.n+' · '+g.brand;
+  $('pmBody').innerHTML='<table>'+
+    '<tr><th>Бренд</th><td>'+e(g.brand)+'</td></tr>'+
+    '<tr><th>Производитель</th><td>'+e(g.maker)+'</td></tr>'+
+    '<tr><th>Фасовка</th><td>'+e(g.pack)+'</td></tr>'+
+    '<tr><th>В упаковке</th><td>'+e(g.units)+'</td></tr>'+
+    '<tr><th>Цена упаковки</th><td class="mono">'+rub(g.p)+'</td></tr>'+
+    '<tr><th>Цена за единицу</th><td class="mono">'+e(g.unit)+'</td></tr>'+
+    '<tr><th>Вес брутто</th><td class="mono">'+kg(g.g)+' кг</td></tr>'+
+    '<tr><th>Объём места</th><td class="mono">'+m3(g.v)+' м³</td></tr>'+
+    '<tr><th>Режим перевозки</th><td>'+e(g.reg)+'</td></tr>'+
+    '<tr><th>Срок годности</th><td>'+e(g.shelf)+'</td></tr>'+
+    '<tr><th>Класс / саннормы</th><td>'+e(g.cls)+(g.chem?' · бытовая химия: не совместима с продуктами':'')+(g.cls==='топливо/уголь'?' · совместимо с продуктами в герметичной таре':'')+'</td></tr>'+
+    '</table>';
+  $('pmodal').classList.remove('hid');
+}
+
+const DBKEY='sp_db', LOCKKEY='sp_lock';
+function seedDb(){
+  const reysy=[];let id=1;
+  NAP.forEach(n=>[7,14].forEach(d=>{reysy.push({id:String(id++),napr:n,data:sqlDate(new Date(Date.now()+d*864e5)),tip:'зимник',g:0,v:0,lim_g:4000000,lim_v:16000000});}));
+  reysy[0].g=3900000;reysy[0].v=15850000;
+  return {reysy,zayavki:[]};
+}
+function dbRead(){let d=null;try{d=JSON.parse(localStorage.getItem(DBKEY)||'null');}catch(x){}
+  if(!d||!Array.isArray(d.reysy)){d=seedDb();localStorage.setItem(DBKEY,JSON.stringify(d));}return d;}
+function dbWrite(d){localStorage.setItem(DBKEY,JSON.stringify(d));}
+async function withLock(fn){
+  for(let i=0;i<40;i++){
+    let cur=null;try{cur=JSON.parse(localStorage.getItem(LOCKKEY)||'null');}catch(x){}
+    if(!cur||Date.now()-cur.t>1200){localStorage.setItem(LOCKKEY,JSON.stringify({t:Date.now()}));
+      try{return fn();}finally{localStorage.removeItem(LOCKKEY);}}
+    await sleep(50);
+  }
+  return {error:'База занята другой вкладкой — повторите действие.'};
+}
+async function localApi(a,body){
+  await sleep(40);
+  if(a==='state')return Object.assign({engine:'localStorage'},JSON.parse(JSON.stringify(dbRead())));
+  if(a==='info')return {engine:'localStorage',php:'—',host:'браузер',version:'demo',path:'localStorage этого браузера'};
+  if(a==='create_zayavka'){
+    const g=+body.g||0,v=+body.v||0,kont=String(body.kont||'').trim();
+    if(g<=0||v<=0)return{error:'Заявка пуста: нужны вес и объём.'};
+    if(kont.length<5)return{error:'Укажите контакт (телефон или почта, не короче 5 символов).'};
+    return withLock(()=>{const d=dbRead();let nomer;
+      do{nomer='ЗА-'+Math.floor(100000+Math.random()*900000);}while(d.zayavki.some(z=>z.nomer===nomer));
+      d.zayavki.unshift({id:String(Date.now()+Math.random()),nomer,reys_id:null,napr:body.napr,imya:(body.imya||'').trim()||'не указано',kont,g,v,itogo:+body.itogo||0,sost:JSON.stringify(body.sost||[]),status:'НА РАССМОТРЕНИИ',created_at:sqlDate(new Date())});
+      dbWrite(d);return{ok:1,nomer};});
+  }
+  if(a==='naznachit')return withLock(()=>{const d=dbRead();
+    const z=d.zayavki.find(x=>x.nomer===body.nomer),r=d.reysy.find(x=>String(x.id)===String(body.reys_id));
+    if(!z||z.status!=='НА РАССМОТРЕНИИ')return{error:'Заявка уже обработана.'};
+    if(!r||r.napr!==z.napr)return{error:'Рейс не подходит по направлению.'};
+    if(pd(r.data)<=new Date())return{error:'Рейс уже ушёл.'};
+    if(z.g>r.lim_g-r.g||z.v>r.lim_v-r.v)return{error:'На рейсе не хватило места — его заняли. Выберите другой рейс.'};
+    r.g+=z.g;r.v+=z.v;z.status='ПОДТВЕРЖДЕНА';z.reys_id=r.id;dbWrite(d);return{ok:1};});
+  if(a==='otmena')return withLock(()=>{const d=dbRead();const z=d.zayavki.find(x=>x.nomer===body.nomer);
+    if(!z||z.status!=='ПОДТВЕРЖДЕНА')return{ok:1,note:'Заявка не подтверждена, отменять нечего.'};
+    const r=d.reysy.find(x=>String(x.id)===String(z.reys_id));
+    if(r){r.g=Math.max(0,r.g-z.g);r.v=Math.max(0,r.v-z.v);}
+    z.status='ОТМЕНЕНА';z.reys_id=null;dbWrite(d);return{ok:1};});
+  if(a==='otklonit')return withLock(()=>{const d=dbRead();const z=d.zayavki.find(x=>x.nomer===body.nomer);
+    if(z&&z.status==='НА РАССМОТРЕНИИ'){z.status='ОТКЛОНЕНА';dbWrite(d);}return{ok:1};});
+  if(a==='udalit_zayavku')return withLock(()=>{const d=dbRead();const z=d.zayavki.find(x=>x.nomer===body.nomer);
+    if(!z)return{error:'Заявка не найдена.'};
+    if(z.status!=='ОТКЛОНЕНА'&&z.status!=='ОТМЕНЕНА')return{error:'Удалять можно только отклонённые или отменённые заявки.'};
+    d.zayavki=d.zayavki.filter(x=>x.nomer!==body.nomer);dbWrite(d);return{ok:1};});
+  if(a==='sozdat_reys'){
+    const d0=pd(body.data);const lim_g=+body.lim_g,lim_v=+body.lim_v;
+    if(isNaN(d0)||d0<=new Date()||!(lim_g>0)||!(lim_v>0))return{error:'Нужна будущая дата и положительные лимиты.'};
+    return withLock(()=>{const d=dbRead();const id=String(Math.max(0,...d.reysy.map(r=>+r.id))+1);
+      d.reysy.push({id,napr:body.napr,data:sqlDate(d0),tip:body.tip||'зимник',g:0,v:0,lim_g,lim_v});dbWrite(d);return{ok:1,id};});
+  }
+  if(a==='udalit_reys')return withLock(()=>{const d=dbRead();
+    if(d.zayavki.some(z=>String(z.reys_id)===String(body.id)&&z.status==='ПОДТВЕРЖДЕНА'))return{error:'Нельзя удалить рейс с подтверждёнными заявками.'};
+    d.reysy=d.reysy.filter(r=>String(r.id)!==String(body.id));dbWrite(d);return{ok:1};});
+  if(a==='ust_zanyato')return withLock(()=>{const d=dbRead();const r=d.reysy.find(x=>String(x.id)===String(body.id));
+    if(r){r.g=Math.max(0,+body.g||0);r.v=Math.max(0,+body.v||0);dbWrite(d);}return{ok:1};});
+  if(a==='sbros'){dbWrite(seedDb());return{ok:1};}
+  return {error:'Неизвестная команда: '+a};
+}
+async function api(a,body){
+  if(MODE==='demo'){EFF='demo';return localApi(a,body);}
+  const o=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+  const r=await fetch(API+'?a='+encodeURIComponent(a),o);
+  const j=await r.json();
+  if(j.error&&/Нет связи|Не удалось подготовить/.test(j.error))throw new Error(j.error);
+  if(a==='state'||a==='info'){EFF=j.engine==='file'?'file':(j.engine==='localStorage'?'demo':'mysql');}
+  else if(EFF==='down'){EFF='mysql';}
+  return j;
+}
+async function call(a,body){
+  const before=EFF==='demo'?localStorage.getItem(DBKEY):null;
+  const res=await api(a,body);
+  if(!res.error&&before&&a!=='state'){undoStack.push({before});if(undoStack.length>8)undoStack.shift();}
+  return res;
+}
+function demoUndo(){const u=undoStack.pop();if(!u)return;localStorage.setItem(DBKEY,u.before);loadState();toast('Действие отменено (демо-БД).','info');}
+async function mutate(a,body,optFn){
+  const snap=JSON.stringify(S);
+  if(optFn){optFn(S);renderAll();}
+  let res;try{res=await call(a,body);}catch(err){res={error:String(err.message||err)};}
+  if(res.error){S=JSON.parse(snap);renderAll();}
+  else{await loadState();}
+  return res;
+}
+async function loadState(){
+  try{const d=await api('state');if(d.error)throw new Error(d.error);S=d;}
+  catch(err){S={reysy:[],zayavki:[]};if(MODE!=='demo')EFF='down';}
+  if(isServer()&&!INFO){try{const j=await api('info');if(!j.error)INFO=j;}catch(x){}}
+  if(!isServer())INFO=null;
+  renderAll();
+}
+function renderStorage(){
+  const path=INFO&&INFO.path?INFO.path:'—';
+  const label=EFF==='mysql'?'MySQL '+(INFO?INFO.version:''):'файловая БД сервера (JSON под flock)';
+  $('storeLine').innerHTML=isServer()
+    ?'<div class="okbox" style="margin:0">💾 <b>Настоящий сервер:</b> PHP '+e(INFO?INFO.php:'')+' · '+e(label)+' · данные на диске этого ПК: <span class="mono">'+e(path)+'</span>. Записи переживают перезагрузку и закрытие браузера.</div>'
+    :(EFF==='demo'
+      ?'<div class="warnbox" style="margin:0">⚠ <b>Демо-режим (запасной):</b> данные только в этом браузере. Для серверных записей запусти <span class="mono">start.bat</span> и открой <span class="mono">http://127.0.0.1:8000</span>.</div>'
+      :'<div class="erbox" style="margin:0">⛔ <b>Сервер не отвечает.</b> Запусти <span class="mono">start.bat</span> в папке example.local и нажми «Повторить подключение» вверху.</div>');
+  $('whereData').innerHTML=isServer()
+    ?'<div class="rule good">✅ Движок: '+e(label)+' · PHP '+e(INFO?INFO.php:'')+' · адрес '+e(INFO?INFO.host:'')+'.</div><div class="rule good">✅ Файлы данных на диске ПК: <span class="mono">'+e(path)+'</span>.</div><div class="rule good">✅ Проверка: оформи заявку → перезагрузи ПК → снова start.bat → заявка на месте.</div>'
+    :'<div class="rule bad">⚠ Сейчас нет серверных записей: '+(EFF==='demo'?'демо-БД в браузере':'сервер не запущен')+'.</div><div class="rule good">✅ MySQL-режим и файловый режим пишут на диск ПК и переживают перезагрузку; включаются через start.bat.</div>';
+}
+function renderAll(){
+  const c=$('conn');c.className=EFF;
+  $('connTxt').textContent=EFF==='mysql'?('MySQL · '+S.reysy.length+' рейсов'):EFF==='file'?('Сервер · файловая БД · '+S.reysy.length):EFF==='demo'?('демо-БД · '+S.reysy.length):'нет связи';
+  const mb=$('modeBar');
+  if(isServer()){mb.classList.add('hid');}
+  else{mb.classList.remove('hid');mb.classList.toggle('down',EFF==='down');
+    $('mbTitle').textContent=EFF==='down'?'⛔ Сервер не отвечает.':'ℹ Демо-режим: база живёт в браузере.';
+    $('mbText').textContent=EFF==='down'?'Требование препода — настоящий сервер. Запусти его и повтори.':'Запасной показ без сервера. Для настоящих записей на диске ПК:';}
+  $('coach').classList.toggle('hid',!(EFF==='demo'&&!localStorage.getItem('sp_coach_done')));
+  $('heroReys').textContent=S.reysy.length+' рейсов в базе';
+  renderStorage();renderDirs();renderCatalog();renderCart();renderStatusList();renderViews();
+  if(sessionStorage.getItem('disp_ok')==='1')renderDisp();
+  if($('drawer').classList.contains('open')&&selStat)renderDrawer();
+}
+function tab(t){
+  ['shop','stat','disp','ref'].forEach(x=>{$('p_'+x).classList.toggle('hid',x!==t);
+    const b=document.querySelector('#nav [data-tab="'+x+'"]');if(b)b.classList.toggle('on',x===t);});
+  if(t==='disp'&&sessionStorage.getItem('disp_ok')==='1'){showPanel();renderDisp();}
+  if(t==='stat')renderStatusList();
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderDirs(){
+  $('dirCards').innerHTML=NAP.map(n=>{
+    const next=S.reysy.filter(r=>r.napr===n&&pd(r.data)>new Date()&&(r.lim_g-r.g)>0&&(r.lim_v-r.v)>0).sort((a,b)=>pd(a.data)-pd(b.data))[0];
+    return '<button class="dir'+(curDir===n?' on':'')+'" data-act="dir" data-dir="'+e(n)+'"><b>'+e(n)+'</b>'+
+      '<span class="mono">'+KM[n]+' км · '+TAR[n][0]+' ₽/кг · '+TAR[n][1].toLocaleString('ru-RU')+' ₽/м³</span>'+
+      '<div class="next">'+(next?'ближайший рейс: '+dt(next.data)+' ('+e(next.tip)+')':'<span style="color:var(--amber)">свободных рейсов нет</span>')+'</div>'+
+      '<div class="next" style="color:var(--dim)">'+e(POINTS[n])+'</div></button>';}).join('');
+}
+function renderCatalog(){
+  $('catalog').innerHTML=GOODS.map((g,i)=>{
+    const q=cart.filter(c=>c.gi===i).reduce((s,c)=>s+c.qty,0);
+    const clsTag=g.chem?'chem':(g.cls==='продукты'?'food':(g.cls==='топливо/уголь'?'fuel':'house'));
+    const regTag=g.reg==='охлаждённый'?'cold':(g.reg==='заморозка'?'freeze':'');
+    return '<div class="item"><span class="emo">'+g.emo+'</span><b>'+e(g.n)+'</b>'+
+      '<span class="brandline">'+e(g.brand)+'</span>'+
+      '<span class="pack">'+e(g.pack)+' · '+e(g.units)+'</span>'+
+      '<span class="meta">'+rub(g.p)+' · '+kg(g.g)+' кг · '+m3(g.v)+' м³</span>'+
+      '<span class="meta">годность: '+e(g.shelf)+'</span>'+
+      '<span class="tags"><span class="tag '+clsTag+'">'+e(g.chem?'бытовая химия':g.cls)+'</span>'+(regTag?'<span class="tag '+regTag+'">'+e(g.reg)+'</span>':'')+'</span>'+
+      '<div class="qty"><button data-act="gq" data-i="'+i+'" data-d="-1">−</button><span>'+q+'</span><button data-act="gq" data-i="'+i+'" data-d="1">+</button>'+
+      '<button class="btn ghost sm" data-act="prod" data-i="'+i+'">Подробнее</button>'+
+      '<button class="btn sm" data-act="add-good" data-i="'+i+'">В заявку</button></div></div>';}).join('');
+}
+function addGood(i,d){
+  const g=GOODS[i];const ex=cart.find(c=>c.gi===i);
+  if(ex)ex.qty+=d;else cart.push({gi:i,n:g.n+' · '+g.brand,p:g.p,g:g.g,v:g.v,cls:g.cls,chem:!!g.chem,reg:g.reg,qty:d});
+  cart=cart.filter(c=>c.qty>0);saveCart();renderCatalog();renderCart();
+}
+function addCustom(){
+  const g=Math.round(+$('cgKg').value*1000),v=Math.round(+$('cgM3').value*1e6);
+  if(!(g>0)||!(v>0)){toast('Укажите оба замера: вес &gt; 0 и объём &gt; 0.','er');return;}
+  const clsSel=$('cgCls').value;
+  const chem=clsSel==='бытовая химия';
+  const cls=chem?'бытовое':clsSel;
+  cart.push({gi:-1,n:($('cgName').value.trim()||'Свой груз'),p:0,g,v,cls,chem,reg:$('cgReg').value,qty:1});
+  saveCart();renderCart();toast('Свой груз добавлен в заявку.','ok');
+}
+function rulesFor(list){
+  const cls=new Set(list.map(c=>c.cls)),reg=new Set(list.map(c=>c.reg));
+  const bad=[],info=[];
+  if(reg.has('охлаждённый')&&reg.has('заморозка'))bad.push('Охлаждённый (0…+4 °C) и заморозка (−18 °C) — разные температурные зоны: оформите двумя заявками.');
+  if(list.some(c=>c.cls==='топливо/уголь'&&c.reg!=='обычный'))bad.push('Топливо/уголь перевозится только в обычном режиме — снимите охлаждение/заморозку с этой позиции.');
+  if(cls.has('продукты')&&list.some(c=>c.chem))bad.push('Продукты нельзя везти вместе с бытовой химией (порошок, чистящие): запахи и загрязнение. Разделите на две заявки.');
+  if(cls.has('топливо/уголь')&&cls.has('продукты'))info.push('Уголь + продукты разрешены: уголь в заводском мешке, продукты в герметичной таре — соседство допустимо.');
+  return {bad,info};
+}
+const rules=()=>rulesFor(cart);
+function calcFor(list,dir){
+  let g=0,v=0,p=0;list.forEach(c=>{g+=c.g*c.qty;v+=c.v*c.qty;p+=c.p*c.qty;});
+  const t=TAR[dir];const del=Math.max(g/1000*t[0],v/1e6*t[1]);
+  return{g,v,p,del,itogo:p+del};
+}
+const totals=()=>calcFor(cart,curDir);
+function renderCart(){
+  const r=rules();
+  $('rulesBox').innerHTML=cart.length?(
+    r.bad.map(b=>'<div class="rule bad">⛔ '+e(b)+'</div>').join('')+
+    r.info.map(b=>'<div class="rule info">ℹ '+e(b)+'</div>').join('')+
+    (r.bad.length?'':'<div class="rule good">✅ Саннормы соблюдены: состав совместим.</div>')):'';
+  if(!cart.length){$('cart').innerHTML='<p class="m">Заявка пуста. Добавьте товары или свой груз.</p>';$('totalsBox').innerHTML='';updateSubmit();return;}
+  $('cart').innerHTML=cart.map((c,i)=>'<div class="row cartrow" draggable="true" data-cartrow="'+i+'">'+
+    '<div style="display:flex;gap:8px;align-items:center"><span class="drag" title="Перетащить">⠿</span>'+
+    '<span style="display:flex;flex-direction:column;gap:2px"><button class="mini" data-act="move" data-i="'+i+'" data-d="-1" title="Выше">▲</button><button class="mini" data-act="move" data-i="'+i+'" data-d="1" title="Ниже">▼</button></span>'+
+    '<div><b>'+e(c.n)+'</b> ×'+c.qty+'<br><small>'+kg(c.g*c.qty)+' кг · '+m3(c.v*c.qty)+' м³ · '+e(c.chem?'бытовая химия':c.cls)+' · '+e(c.reg)+(c.p?' · '+rub(c.p*c.qty):'')+'</small></div></div>'+
+    '<div class="qty"><button data-act="cq" data-i="'+i+'" data-d="-1">−</button><span>'+c.qty+'</span><button data-act="cq" data-i="'+i+'" data-d="1">+</button>'+
+    '<button class="btn ghost sm" data-act="del-item" data-i="'+i+'">убрать</button></div></div>').join('');
+  const t=totals();
+  $('totalsBox').innerHTML='Вес <b>'+kg(t.g)+' кг</b> · Объём <b>'+m3(t.v)+' м³</b><br>Товары '+rub(t.p)+' + доставка '+rub(t.del)+'<br><span class="big">Итого '+rub(t.itogo)+'</span>';
+  updateSubmit();
+}
+function updateSubmit(){
+  const reasons=[];
+  if(!cart.length)reasons.push('заявка пуста');
+  if(rules().bad.length)reasons.push('нарушены саннормы');
+  if($('kont').value.trim().length<5)reasons.push('нужен контакт');
+  if(!$('consent').checked)reasons.push('нужно согласие');
+  $('submitBtn').disabled=reasons.length>0||EFF==='down';
+  $('submitHint').textContent=reasons.length?'Осталось: '+reasons.join(', ')+'.':(EFF==='down'?'Сервер не запущен.':'Всё готово к отправке на сервер.');
+}
+async function submit(){
+  const b=$('submitBtn');b.disabled=true;const old=b.textContent;b.textContent='Отправляем…';
+  const t=totals();
+  const sost=cart.map(c=>c.n+' ×'+c.qty+' — '+kg(c.g*c.qty)+' кг, '+m3(c.v*c.qty)+' м³, '+c.reg);
+  let res;try{res=await call('create_zayavka',{napr:curDir,imya:$('imya').value,kont:$('kont').value,g:t.g,v:t.v,itogo:t.itogo,sost});}
+  catch(err){res={error:String(err.message||err)};}
+  b.textContent=old;updateSubmit();
+  if(res.error){$('msg').innerHTML='<div class="erbox">'+e(res.error)+'</div>';toast(e(res.error),'er');return;}
+  $('msg').innerHTML='';$('submitOk').classList.remove('hid');
+  $('submitOk').innerHTML='✅ Заявка принята сервером. Номер: <b class="mono" style="font-size:18px;color:var(--aurora)">'+e(res.nomer)+'</b> '+
+    '<button class="btn ghost sm" data-act="copy" data-n="'+e(res.nomer)+'">копировать</button> '+
+    '<button class="btn sm" data-act="goto-stat" data-n="'+e(res.nomer)+'">К статусу →</button>'+
+    '<br><small>Статус «НА РАССМОТРЕНИИ». Диспетчер назначит рейс во вкладке «Диспетчер».</small>';
+  cart=[];saveCart();renderCatalog();renderCart();loadState();
+  toast('Заявка <b>'+e(res.nomer)+'</b> записана ('+engineLabel()+').','ok',EFF==='demo'?demoUndo:null);
+}
+function stChip(s){const map={'НА РАССМОТРЕНИИ':'st-review','ПОДТВЕРЖДЕНА':'st-ok','ОТКЛОНЕНА':'st-no','ОТМЕНЕНА':'st-cancel'};
+  return '<span class="status '+(map[s]||'st-cancel')+'">'+e(s)+'</span>';}
+function getViews(){try{const v=JSON.parse(localStorage.getItem('sp_views')||'[]');return Array.isArray(v)?v:[];}catch(x){return[];}}
+function renderViews(){
+  const vs=getViews();
+  $('views').innerHTML=vs.length?vs.map((v,i)=>'<span class="chip">'+e(v.name)+' <button data-act="view-apply" data-i="'+i+'" title="Применить">▶</button><button data-act="view-del" data-i="'+i+'" title="Удалить">✕</button></span>').join(''):'<span class="m" style="font-size:12px">Сохранённых видов нет — настройте поиск/фильтр/сортировку и сохраните.</span>';
+}
+function filteredZayavki(){
+  const q=($('statSearch').value||'').toLowerCase().trim(),f=$('statFilter').value,sort=$('statSort').value;
+  let list=S.zayavki.filter(z=>(!f||z.status===f)&&(!q||[z.nomer,z.imya,z.kont,z.napr].join(' ').toLowerCase().includes(q)));
+  list=list.slice().sort((a,b)=>sort==='old'?pd(a.created_at)-pd(b.created_at):sort==='sum'?b.itogo-a.itogo:sort==='nomer'?a.nomer.localeCompare(b.nomer):pd(b.created_at)-pd(a.created_at));
+  return list;
+}
+function renderStatusList(){
+  const list=filteredZayavki();
+  $('statList').innerHTML=list.length?list.map(z=>'<div class="row"><div><b class="mono">'+e(z.nomer)+'</b> · '+e(z.imya)+
+    '<br><small>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.napr)+' · '+dt(z.created_at)+'</small></div>'+
+    '<div style="display:flex;gap:8px;align-items:center">'+stChip(z.status)+'<button class="btn ghost sm" data-act="open-stat" data-n="'+e(z.nomer)+'">детали</button>'+
+    ((z.status==='ОТКЛОНЕНА'||z.status==='ОТМЕНЕНА')?'<button class="mini" data-act="del-zayavka" data-n="'+e(z.nomer)+'" title="Удалить запись">🗑</button>':'')+'</div></div>').join('')
+    :'<p class="m">Ничего не найдено. Измените фильтр или оформите заявку во вкладке «Заказчик».</p>';
+}
+function renderDrawer(){
+  const z=S.zayavki.find(x=>x.nomer===selStat);
+  if(!z){$('dwBody').innerHTML='<div class="erbox">Заявка не найдена.</div>';return;}
+  const r=S.reysy.find(x=>String(x.id)===String(z.reys_id));
+  let sost=[];try{const a=JSON.parse(z.sost);if(Array.isArray(a))sost=a;}catch(x){sost=[String(z.sost)];}
+  const steps=[{t:'Создана',d:dt(z.created_at),cls:'done'},
+    {t:'На рассмотрении',d:z.status==='НА РАССМОТРЕНИИ'?'ожидает диспетчера':'пройдено',cls:z.status==='НА РАССМОТРЕНИИ'?'now':'done'},
+    {t:z.status==='ПОДТВЕРЖДЕНА'?'Подтверждена':z.status==='ОТКЛОНЕНА'?'Отклонена':z.status==='ОТМЕНЕНА'?'Отменена':'Решение диспетчера',
+     d:z.status==='НА РАССМОТРЕНИИ'?'—':(r?'рейс '+dt(r.data):'место возвращено'),cls:z.status==='ПОДТВЕРЖДЕНА'?'done':(z.status==='НА РАССМОТРЕНИИ'?'':'bad')}];
+  $('dwBody').innerHTML='<h3 class="mono">'+e(z.nomer)+'</h3>'+stChip(z.status)+
+    '<div class="m" style="margin-top:6px">'+e(z.imya)+' · '+e(z.kont)+' · '+e(z.napr)+'</div>'+
+    '<div class="totals" style="margin-top:10px">'+kg(z.g)+' кг · '+m3(z.v)+' м³<br><span class="big">'+rub(z.itogo)+'</span></div>'+
+    '<div class="tl">'+steps.map(s=>'<div class="step '+s.cls+'"><span class="dot">'+(s.cls==='done'?'✓':s.cls==='now'?'…':'✕')+'</span><div><b>'+e(s.t)+'</b><br><small>'+e(s.d)+'</small></div></div>').join('')+'</div>'+
+    '<div class="card" style="margin:0 0 12px"><h2 style="font-size:14px">Состав</h2>'+sost.map(s=>'<div class="row"><small>'+e(s)+'</small></div>').join('')+'</div>'+
+    (r?'<div class="okbox">🚚 Рейс <b>'+dt(r.data)+'</b> ('+e(r.tip)+') · прибытие ≈ <b>'+plus3(r.data)+'</b><br><small>Выдача: '+e(POINTS[z.napr])+'</small></div>'
+       :'<div class="warnbox">Рейс ещё не назначен — заявка в очереди диспетчера.</div>')+
+    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" data-act="copy" data-n="'+e(z.nomer)+'">копировать номер</button>'+
+    ((z.status==='ОТКЛОНЕНА'||z.status==='ОТМЕНЕНА')?'<button class="btn danger sm" data-act="del-zayavka" data-n="'+e(z.nomer)+'">Удалить запись</button>':'')+
+    '<button class="btn ghost sm" data-act="dw-close">закрыть</button></div>';
+}
+function showPanel(){$('dispLogin').classList.add('hid');$('dispPanel').classList.remove('hid');}
+function renderChart(){
+  const rs=S.reysy.slice().sort((a,b)=>(a.napr>b.napr?1:-1)||pd(a.data)-pd(b.data));
+  if(!rs.length){$('chart').innerHTML='<p class="m">Рейсов нет.</p>';$('legend').innerHTML='';return;}
+  const rowH=46, W=640, barX=170, barW=380, H=rs.length*rowH+16;
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Загрузка рейсов по весу и объёму"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><line x1="0" y1="0" x2="0" y2="6" stroke="#060f1d" stroke-width="2.4" opacity=".55"/></pattern></defs>';
+  rs.forEach((r,i)=>{
+    const di=NAP.indexOf(r.napr);const y=8+i*rowH;
+    const pg=Math.min(100,r.g/r.lim_g*100), pv=Math.min(100,r.v/r.lim_v*100);
+    svg+='<text x="0" y="'+(y+11)+'" font-size="11" fill="#e8f3fc">'+e(r.napr)+' '+dt(r.data)+'</text>'+
+      '<text x="0" y="'+(y+27)+'" font-size="10" fill="#6d8aa3">'+e(r.tip)+'</text>'+
+      '<rect x="'+barX+'" y="'+y+'" width="'+barW+'" height="12" rx="6" fill="#123049"/>'+
+      '<rect x="'+barX+'" y="'+y+'" width="'+(barW*pg/100)+'" height="12" rx="6" fill="'+W_HUES[di]+'"/>'+
+      '<text x="'+(barX+barW+8)+'" y="'+(y+10)+'" font-size="10" fill="'+W_HUES[di]+'">'+Math.round(pg)+'% вес</text>'+
+      '<rect x="'+barX+'" y="'+(y+17)+'" width="'+barW+'" height="12" rx="6" fill="#123049"/>'+
+      '<rect x="'+barX+'" y="'+(y+17)+'" width="'+(barW*pv/100)+'" height="12" rx="6" fill="'+V_HUES[di]+'"/>'+
+      '<rect x="'+barX+'" y="'+(y+17)+'" width="'+(barW*pv/100)+'" height="12" rx="6" fill="url(#hatch)"/>'+
+      '<text x="'+(barX+barW+8)+'" y="'+(y+27)+'" font-size="10" fill="'+V_HUES[di]+'">'+Math.round(pv)+'% объём</text>';
+  });
+  svg+='</svg>';
+  $('chart').innerHTML=svg;
+  $('legend').innerHTML=NAP.map((n,i)=>'<span class="chip" style="color:'+W_HUES[i]+';border-color:'+W_HUES[i]+'55">вес · '+e(n)+'</span><span class="chip" style="color:'+V_HUES[i]+';border-color:'+V_HUES[i]+'55">объём · '+e(n)+' (штрих)</span>').join('');
+}
+function renderDisp(){
+  const pendAll=S.zayavki.filter(z=>z.status==='НА РАССМОТРЕНИИ');
+  const conf=S.zayavki.filter(z=>z.status==='ПОДТВЕРЖДЕНА');
+  const freeKg=S.reysy.reduce((s,r)=>s+Math.max(0,r.lim_g-r.g),0);
+  $('kpis').innerHTML='<div class="kpi a"><div class="v">'+pendAll.length+'</div><div class="l">в очереди</div></div>'+
+    '<div class="kpi g"><div class="v">'+conf.length+'</div><div class="l">подтверждено</div></div>'+
+    '<div class="kpi"><div class="v">'+S.reysy.length+'</div><div class="l">рейсов</div></div>'+
+    '<div class="kpi v"><div class="v">'+kg(freeKg)+'</div><div class="l">свободно, кг</div></div>';
+  renderChart();
+  const q=($('qSearch').value||'').toLowerCase().trim(),qd=$('qDir').value;
+  const pend=pendAll.filter(z=>(!qd||z.napr===qd)&&(!q||[z.nomer,z.imya,z.kont].join(' ').toLowerCase().includes(q)));
+  [...selSet].forEach(n=>{if(!pendAll.some(z=>z.nomer===n))selSet.delete(n);});
+  $('qCount').textContent=pendAll.length;
+  $('selAll').checked=pend.length>0&&pend.every(z=>selSet.has(z.nomer));
+  $('bulkbar').classList.toggle('hid',selSet.size===0);
+  $('bulkCount').textContent=selSet.size+' выбрано';
+  $('queue').innerHTML=pend.length?pend.map(z=>{
+    const pod=S.reysy.filter(r=>r.napr===z.napr&&pd(r.data)>new Date()&&(r.lim_g-r.g)>=z.g&&(r.lim_v-r.v)>=z.v).sort((a,b)=>pd(a.data)-pd(b.data));
+    const sel=pod.length?'<select id="sel_'+e(z.nomer)+'" style="max-width:280px">'+pod.map(r=>'<option value="'+r.id+'">'+dt(r.data)+' ('+e(r.tip)+') — своб. '+kg(r.lim_g-r.g)+' кг / '+m3(r.lim_v-r.v)+' м³</option>').join('')+'</select> <button class="btn sm" data-act="assign" data-n="'+e(z.nomer)+'">Назначить рейс</button>'
+      :'<span class="erbox" style="margin:0;display:inline-block">Нет рейсов со свободным местом — создайте рейс</span>';
+    return '<div class="row"><div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="cbx" data-act="sel" data-n="'+e(z.nomer)+'"'+(selSet.has(z.nomer)?' checked':'')+' style="margin-top:4px">'+
+      '<div><b class="mono">'+e(z.nomer)+'</b> · '+e(z.imya)+', '+e(z.kont)+
+      '<br><small>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.napr)+'</small></div></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+sel+' <button class="btn danger sm" data-act="reject" data-n="'+e(z.nomer)+'">Отклонить</button></div></div>';}).join('')
+    :(pendAll.length?'<p class="m">По фильтру ничего нет.</p>':'<p class="m">Очереди нет — все заявки обработаны.</p>');
+  $('flights').innerHTML=NAP.map(n=>{
+    const rs=S.reysy.filter(r=>r.napr===n).sort((a,b)=>pd(a.data)-pd(b.data));
+    if(!rs.length)return '';
+    return '<h3 style="color:var(--ice);margin:14px 0 8px">'+e(n)+'</h3>'+rs.map(r=>{
+      const pg=Math.min(100,r.g/r.lim_g*100),pv=Math.min(100,r.v/r.lim_v*100);
+      const cls=p=>p>=100?'full':(p>=80?'hot':'');
+      const zs=S.zayavki.filter(z=>String(z.reys_id)===String(r.id));
+      return '<div class="flight"><h3>🚚 '+dt(r.data)+' <span class="type'+(r.tip==='навигация'?' nav':'')+'">'+e(r.tip)+'</span>'+
+        ((r.lim_g-r.g)<=0||(r.lim_v-r.v)<=0?'<span class="status st-no">заполнен</span>':'<span class="status st-ok">есть место</span>')+
+        '<small style="margin-left:auto">прибытие ≈ '+plus3(r.data)+'</small></h3>'+
+        '<div class="barlab"><span>вес '+kg(r.g)+' / '+kg(r.lim_g)+' кг</span><span>'+Math.round(pg)+'%</span></div><div class="bar"><i class="'+cls(pg)+'" style="width:'+pg+'%"></i></div>'+
+        '<div class="barlab"><span>объём '+m3(r.v)+' / '+m3(r.lim_v)+' м³</span><span>'+Math.round(pv)+'%</span></div><div class="bar"><i class="'+cls(pv)+'" style="width:'+pv+'%"></i></div>'+
+        (zs.length?zs.map(z=>'<div class="row"><div><b class="mono">'+e(z.nomer)+'</b> '+stChip(z.status)+'<br><small>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+'</small></div>'+
+          (z.status==='ПОДТВЕРЖДЕНА'?'<button class="btn warn sm" data-act="cancel" data-n="'+e(z.nomer)+'">Отменить (вернуть место)</button>':'')+'</div>').join(''):'<p class="m" style="margin:8px 0 0">Заявок на рейсе нет.</p>')+
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><small>демо-занятость:</small>'+
+        '<input id="zk'+r.id+'" type="number" step="0.1" placeholder="кг" style="width:90px"><input id="zm'+r.id+'" type="number" step="0.01" placeholder="м³" style="width:90px">'+
+        '<button class="btn ghost sm" data-act="set-occ" data-id="'+r.id+'">Задать</button>'+
+        '<button class="btn danger sm" data-act="del-reys" data-id="'+r.id+'">Удалить рейс</button></div></div>';}).join('');}).join('');
+}
+
+function diagRow(name,ok,detail){
+  const cls=ok===true?'pass':ok===false?'fail':'warn';
+  const ic=ok===true?'✓':ok===false?'✕':'…';
+  return '<div class="t '+cls+'"><span class="ic">'+ic+'</span><div><b>'+e(name)+'</b><small>'+e(detail)+'</small></div></div>';
+}
+async function runTests(){
+  if(testing)return;testing=true;
+  const btns=document.querySelectorAll('[data-act="run-tests"]');btns.forEach(b=>b.disabled=true);
+  const t0=performance.now();const rows=[];let pass=0,total=0;
+  const add=(name,ok,detail)=>{rows.push(diagRow(name,ok,detail));total++;if(ok===true)pass++;$('diagOut').innerHTML='<div class="diag">'+rows.join('')+'</div>';};
+  const future=sqlDate(new Date(Date.now()+30*864e5)).slice(0,10);
+  let probeR=null;const probeZ=[];
+  try{
+    let st=null;try{st=await api('state');}catch(x){st=null;}
+    add('1 · Связь с backend',!!st&&!st.error,st?('движок: '+engineLabel()+', рейсов: '+st.reysy.length+', заявок: '+st.zayavki.length):'сервер не ответил');
+    const d1=Math.max(40*TAR['Верхоянск'][0],0.2*TAR['Верхоянск'][1]);
+    add('2 · Тариф по весу: 40 кг / 0,2 м³ = 9 080 ₽',d1===9080,'получено '+rub(d1));
+    const d2=Math.max(10*TAR['Верхоянск'][0],1*TAR['Верхоянск'][1]);
+    add('3 · Тариф по объёму: 10 кг / 1 м³ = 45 400 ₽',d2===45400,'получено '+rub(d2));
+    const mix=rulesFor([{cls:'топливо/уголь',reg:'обычный',chem:false},{cls:'продукты',reg:'обычный',chem:false}]);
+    add('4 · Уголь + продукты разрешены',mix.bad.length===0&&mix.info.length>0,mix.bad.length?('запрет: '+mix.bad[0]):'проходит, подсказка: '+mix.info[0]);
+    add('5 · Охлаждённый + заморозка запрещены',rulesFor([{cls:'продукты',reg:'охлаждённый',chem:false},{cls:'продукты',reg:'заморозка',chem:false}]).bad.length>0,'разные температурные зоны блокируют отправку');
+    add('6 · Продукты + бытовая химия запрещены',rulesFor([{cls:'продукты',reg:'обычный',chem:false},{cls:'бытовое',reg:'обычный',chem:true}]).bad.length>0,'порошок и продукты несовместимы');
+    add('7 · Топливо в заморозке запрещено',rulesFor([{cls:'топливо/уголь',reg:'заморозка',chem:false}]).bad.length>0,'только обычный режим для топлива');
+    const cc=calcFor([Object.assign({},GOODS[4],{qty:2}),Object.assign({},GOODS[9],{qty:1})],'Верхоянск');
+    const okMath=cc.g===42200&&cc.v===82000&&cc.p===8990&&Math.abs(cc.itogo-18569.4)<0.01;
+    add('8 · Расчёт состава (2 ящика тушёнки + мешок угля)',okMath,'вес '+kg(cc.g)+' кг, объём '+m3(cc.v)+' м³, товары '+rub(cc.p)+', итого '+rub(cc.itogo));
+    let wr=null;try{wr=await call('sozdat_reys',{napr:'Верхоянск',data:future,tip:'ПРОБА',lim_g:1000,lim_v:1000});}catch(x){wr={error:String(x)};}
+    probeR=wr&&wr.id?wr.id:null;
+    let mid=null;try{mid=await api('state');}catch(x){mid=null;}
+    const found=mid&&mid.reysy.some(r=>String(r.id)===String(probeR));
+    let dl=null;try{dl=await call('udalit_reys',{id:probeR});}catch(x){dl={error:String(x)};}
+    let after=null;try{after=await api('state');}catch(x){after=null;}
+    const gone=after&&!after.reysy.some(r=>String(r.id)===String(probeR));
+    add('9 · Запись → чтение → удаление',!!found&&!dl.error&&!!gone,'пробный рейс создан, найден в базе и удалён');
+    probeR=null;
+    let rf=null;try{rf=await call('sozdat_reys',{napr:'Верхоянск',data:future,tip:'ПРОБА',lim_g:1000,lim_v:1000});}catch(x){rf=null;}
+    probeR=rf&&rf.id?rf.id:null;
+    for(const nm of ['ПРОБА-1','ПРОБА-2']){
+      let z=null;try{z=await call('create_zayavka',{napr:'Верхоянск',imya:nm,kont:'proba@test.ru',g:1000,v:1000,itogo:1,sost:['проба']});}catch(x){z=null;}
+      if(z&&z.nomer)probeZ.push(z.nomer);
+    }
+    let raceOk=false,raceDetail='недостаточно пробных записей';
+    if(probeR&&probeZ.length===2){
+      const res=await Promise.all(probeZ.map(n=>call('naznachit',{nomer:n,reys_id:probeR}).catch(()=>({error:'сеть'}))));
+      const oks=res.filter(r=>!r.error).length, errs=res.filter(r=>r.error).length;
+      raceOk=oks===1&&errs===1;
+      raceDetail='одновременных назначений: 2 → подтверждено '+oks+', отказов '+errs+' (место хватило только одному)';
+    }
+    add('10 · Гонка за последнее место',raceOk,raceDetail);
+    let guard=null;try{guard=await call('udalit_reys',{id:probeR});}catch(x){guard={error:String(x)};}
+    add('11 · Рейс с подтверждённой заявкой не удаляется',!!guard.error,guard.error||'удалился — защита не сработала');
+    try{
+      const ms=await api('state');const cz=ms.zayavki.find(z=>probeZ.includes(z.nomer)&&z.status==='ПОДТВЕРЖДЕНА');
+      if(cz){
+        const before=ms.reysy.find(r=>String(r.id)===String(probeR));
+        await call('otmena',{nomer:cz.nomer});
+        const m2=await api('state');const r2=m2.reysy.find(r=>String(r.id)===String(probeR));
+        const returned=before&&r2&&r2.g===before.g-1000&&r2.v===before.v-1000;
+        add('12 · Отмена возвращает место в рейс',!!returned,'вес/объём рейса уменьшились на объём заявки');
+        const second=await call('otmena',{nomer:cz.nomer});
+        const m3s=await api('state');const r3=m3s.reysy.find(r=>String(r.id)===String(probeR));
+        add('13 · Повторная отмена идемпотентна',!second.error&&r3&&r2&&r3.g===r2.g&&r3.v===r2.v,'второй вызов не изменил остатки');
+      } else {add('12 · Отмена возвращает место в рейс',false,'подтверждённая проба не найдена');add('13 · Повторная отмена идемпотентна',false,'подтверждённая проба не найдена');}
+    }catch(x){add('12 · Отмена возвращает место в рейс',false,String(x));add('13 · Повторная отмена идемпотентна',false,String(x));}
+    let v1=null,v2=null;
+    try{v1=await call('create_zayavka',{napr:'Верхоянск',imya:'ПРОБА-ВАЛ',kont:'proba@test.ru',g:0,v:0,itogo:0,sost:[]});}catch(x){v1={ok:1};}
+    try{v2=await call('create_zayavka',{napr:'Верхоянск',imya:'ПРОБА-ВАЛ',kont:'12',g:1000,v:1000,itogo:1,sost:[]});}catch(x){v2={ok:1};}
+    add('14 · Сервер отклоняет пустой груз и короткий контакт',!!(v1&&v1.error)&&!!(v2&&v2.error),'пустой груз: '+(v1&&v1.error?'отклонён':'ПРИНЯТ')+'; контакт «12»: '+(v2&&v2.error?'отклонён':'ПРИНЯТ'));
+    if(isServer()){add('15 · Персистентность: данные на диске ПК',!!(INFO&&INFO.path),'путь: '+(INFO?INFO.path:'—'));}
+    else{const marker='probe-'+Date.now();localStorage.setItem('sp_persist_probe',marker);
+      const back=localStorage.getItem('sp_persist_probe')===marker;
+      add('15 · Персистентность демо-БД',back,back?'маркер записан и прочитан; переживает перезагрузку'+(bootPersist?' (прошлый маркер найден после перезагрузки)':''):'localStorage недоступен');}
+  }catch(x){
+    add('Непредвиденная ошибка проверки',false,String(x));
+  }finally{
+    try{
+      const ms=await api('state');
+      for(const z of ms.zayavki.filter(z=>String(z.imya).startsWith('ПРОБА-'))){
+        if(z.status==='ПОДТВЕРЖДЕНА')await call('otmena',{nomer:z.nomer});
+        else if(z.status==='НА РАССМОТРЕНИИ')await call('otklonit',{nomer:z.nomer});
+      }
+      const ms2=await api('state');
+      for(const z of ms2.zayavki.filter(z=>String(z.imya).startsWith('ПРОБА-')))await call('udalit_zayavku',{nomer:z.nomer});
+      for(const r of ms2.reysy.filter(r=>r.tip==='ПРОБА'))await call('udalit_reys',{id:r.id});
+    }catch(x){}
+    await loadState();
+  }
+  const ms=Math.round(performance.now()-t0);
+  const head='<div class="'+(pass===total?'okbox':'warnbox')+'"><b>'+(pass===total?'✅ Все проверки пройдены: ':'⚠ Пройдено ')+pass+' из '+total+'</b> · движок: '+e(engineLabel())+' · '+ms+' мс. Пробные записи удалены, рабочие данные не тронуты.</div>';
+  $('diagOut').innerHTML=head+'<div class="diag">'+rows.join('')+'</div>';
+  sessionStorage.setItem('sp_diag',$('diagOut').innerHTML);
+  toast(pass===total?'Приёмочная проверка: '+pass+'/'+total+' ✅':'Приёмочная проверка: '+pass+'/'+total+' — смотрите детали во «Справке».',pass===total?'ok':'warn');
+  btns.forEach(b=>b.disabled=false);testing=false;
+}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='tab')tab(b.dataset.tab);
+  else if(a==='mode'){MODE=MODE==='demo'?'server':'demo';sessionStorage.setItem('sp_mode',MODE);INFO=null;
+    toast(MODE==='demo'?'Включён запасной демо-режим (браузер).':'Включён режим настоящего сервера.','info');loadState();}
+  else if(a==='use-demo'){MODE='demo';sessionStorage.setItem('sp_mode','demo');INFO=null;toast('Демо-режим включён вручную.','warn');loadState();}
+  else if(a==='retry'){INFO=null;if(MODE==='demo'){MODE='server';sessionStorage.setItem('sp_mode','server');}loadState();}
+  else if(a==='coach-ok'){localStorage.setItem('sp_coach_done','1');$('coach').classList.add('hid');}
+  else if(a==='run-tests'){tab('ref');runTests();}
+  else if(a==='prod')openProd(+b.dataset.i);
+  else if(a==='pm-close'){$('pmodal').classList.add('hid');pmIdx=null;}
+  else if(a==='bat'){
+    const txt='@echo off\r\nchcp 65001 >nul\r\ntitle Snegoput server\r\ncd /d "C:\\OSPanel\\home\\example.local"\r\nstart "snegoput-php" /min "C:\\OSPanel\\modules\\PHP-8.3\\php.exe" -S 127.0.0.1:8000 -t "C:\\OSPanel\\home\\example.local"\r\ntimeout /t 2 /nobreak >nul\r\nstart "" "http://127.0.0.1:8000/index.html"\r\npause\r\n';
+    const url=URL.createObjectURL(new Blob([txt],{type:'application/octet-stream'}));
+    const link=document.createElement('a');link.href=url;link.download='start.bat';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    toast('start.bat скачан — положи в example.local и запусти двойным кликом.','ok');}
+  else if(a==='dir'){curDir=b.dataset.dir;renderDirs();renderCart();}
+  else if(a==='gq')addGood(+b.dataset.i,+b.dataset.d);
+  else if(a==='add-good'){addGood(+b.dataset.i,1);if(!$('pmodal').classList.contains('hid')){$('pmodal').classList.add('hid');pmIdx=null;}}
+  else if(a==='add-custom')addCustom();
+  else if(a==='cq'){const c=cart[+b.dataset.i];c.qty+=+b.dataset.d;if(c.qty<=0)cart.splice(+b.dataset.i,1);saveCart();renderCatalog();renderCart();}
+  else if(a==='del-item'){cart.splice(+b.dataset.i,1);saveCart();renderCatalog();renderCart();}
+  else if(a==='move'){const i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=cart.length)return;const t=cart[i];cart[i]=cart[j];cart[j]=t;saveCart();renderCart();}
+  else if(a==='submit')submit();
+  else if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.n);toast('Номер скопирован.','ok');}catch(x){toast(b.dataset.n,'info');}}
+  else if(a==='goto-stat'){$('statNomer').value=b.dataset.n;tab('stat');openDrawer(b.dataset.n);}
+  else if(a==='check-stat'){const n=$('statNomer').value.trim();if(!n)return;openDrawer(n);}
+  else if(a==='open-stat')openDrawer(b.dataset.n);
+  else if(a==='dw-close')closeDrawer();
+  else if(a==='del-zayavka'){const n=b.dataset.n;
+    confirmBox('Удалить запись заявки?','Запись '+n+' будет удалена из базы. Отменить это действие нельзя.',async()=>{
+      const res=await mutate('udalit_zayavku',{nomer:n},s=>{s.zayavki=s.zayavki.filter(x=>x.nomer!==n);});
+      if(res.error)toast('⛔ '+e(res.error),'er');else{toast('Запись '+e(n)+' удалена.','info',EFF==='demo'?demoUndo:null);closeDrawer();}});}
+  else if(a==='view-save'){const vs=getViews();const name=($('viewName').value.trim()||('Вид '+(vs.length+1)));
+    vs.push({name,q:$('statSearch').value,f:$('statFilter').value,sort:$('statSort').value});
+    localStorage.setItem('sp_views',JSON.stringify(vs));$('viewName').value='';renderViews();toast('Вид «'+e(name)+'» сохранён.','ok');}
+  else if(a==='view-apply'){const v=getViews()[+b.dataset.i];if(!v)return;
+    $('statSearch').value=v.q;$('statFilter').value=v.f;$('statSort').value=v.sort;
+    sessionStorage.setItem('sp_statSearch',v.q);sessionStorage.setItem('sp_statFilter',v.f);sessionStorage.setItem('sp_statSort',v.sort);
+    renderStatusList();toast('Вид «'+e(v.name)+'» применён.','info');}
+  else if(a==='view-del'){const vs=getViews();vs.splice(+b.dataset.i,1);localStorage.setItem('sp_views',JSON.stringify(vs));renderViews();}
+  else if(a==='sel'){const n=b.dataset.n;if(selSet.has(n))selSet.delete(n);else selSet.add(n);renderDisp();}
+  else if(a==='bulk-clear'){selSet.clear();renderDisp();}
+  else if(a==='bulk-assign'){
+    b.disabled=true;let ok=0,skip=0;
+    for(const n of [...selSet]){
+      const z=S.zayavki.find(x=>x.nomer===n);if(!z)continue;
+      const pod=S.reysy.filter(r=>r.napr===z.napr&&pd(r.data)>new Date()&&(r.lim_g-r.g)>=z.g&&(r.lim_v-r.v)>=z.v).sort((x,y)=>pd(x.data)-pd(y.data))[0];
+      if(!pod){skip++;continue;}
+      const res=await mutate('naznachit',{nomer:n,reys_id:pod.id},s=>{const zz=s.zayavki.find(x=>x.nomer===n);const rr=s.reysy.find(x=>String(x.id)===String(pod.id));if(zz&&rr){zz.status='ПОДТВЕРЖДЕНА';zz.reys_id=rr.id;rr.g+=zz.g;rr.v+=zz.v;}});
+      if(res.error)skip++;else ok++;
+    }
+    selSet.clear();b.disabled=false;loadState();
+    toast('Массовое назначение: подтверждено '+ok+', пропущено '+skip+'.',ok?'ok':'warn');}
+  else if(a==='bulk-reject'){
+    const cnt=selSet.size;
+    confirmBox('Отклонить выбранные?','Будет отклонено заявок: '+cnt+'.',async()=>{
+      let ok=0;for(const n of [...selSet]){const res=await mutate('otklonit',{nomer:n},s=>{const z=s.zayavki.find(x=>x.nomer===n);if(z)z.status='ОТКЛОНЕНА';});if(!res.error)ok++;}
+      selSet.clear();loadState();toast('Отклонено заявок: '+ok+'.','info',EFF==='demo'?demoUndo:null);});}
+  else if(a==='fill-scenario'){curDir='Верхоянск';cart=[{gi:-1,n:'Свой груз (сценарий приёмки)',p:0,g:40000,v:200000,cls:'бытовое',chem:false,reg:'обычный',qty:1}];saveCart();tab('shop');renderDirs();renderCatalog();renderCart();toast('Сценарий заполнен: 40 кг / 0,2 м³, Верхоянск → 9 080 ₽.','ok');}
+  else if(a==='disp-login'){
+    if($('lg').value.trim()==='dispetcher'&&$('ps').value==='disp2024'){sessionStorage.setItem('disp_ok','1');showPanel();renderDisp();toast('Вход выполнен.','ok');}
+    else $('lgErr').innerHTML='<div class="erbox">Неверный логин или пароль.</div>';}
+  else if(a==='disp-logout'){sessionStorage.removeItem('disp_ok');$('dispPanel').classList.add('hid');$('dispLogin').classList.remove('hid');}
+  else if(a==='assign'){
+    const n=b.dataset.n;const sel=$('sel_'+n);if(!sel)return;
+    const rid=+sel.value;
+    b.disabled=true;
+    const res=await mutate('naznachit',{nomer:n,reys_id:rid},s=>{const z=s.zayavki.find(x=>x.nomer===n);const r=s.reysy.find(x=>String(x.id)===String(rid));if(z&&r){z.status='ПОДТВЕРЖДЕНА';z.reys_id=r.id;r.g+=z.g;r.v+=z.v;}});
+    if(res.error)toast('⛔ '+e(res.error),'er');else toast('✅ '+e(n)+' подтверждена, место зарезервировано ('+engineLabel()+').','ok',EFF==='demo'?demoUndo:null);}
+  else if(a==='reject'){
+    const n=b.dataset.n;
+    const res=await mutate('otklonit',{nomer:n},s=>{const z=s.zayavki.find(x=>x.nomer===n);if(z)z.status='ОТКЛОНЕНА';});
+    toast(res.error?e(res.error):'Заявка отклонена.',res.error?'er':'info',EFF==='demo'&&!res.error?demoUndo:null);}
+  else if(a==='cancel'){const n=b.dataset.n;
+    confirmBox('Отменить заявку?','Вес и объём вернутся в рейс. Повторная отмена ничего не меняет (идемпотентность).',async()=>{
+      const res=await mutate('otmena',{nomer:n},s=>{const z=s.zayavki.find(x=>x.nomer===n);if(z&&z.status==='ПОДТВЕРЖДЕНА'){const r=s.reysy.find(x=>String(x.id)===String(z.reys_id));if(r){r.g=Math.max(0,r.g-z.g);r.v=Math.max(0,r.v-z.v);}z.status='ОТМЕНЕНА';z.reys_id=null;}});
+      toast(res.error?e(res.error):'Отменено, место возвращено в рейс.',res.error?'er':'ok',EFF==='demo'&&!res.error?demoUndo:null);});}
+  else if(a==='del-reys'){const id=b.dataset.id;const r=S.reysy.find(x=>String(x.id)===String(id));
+    confirmBox('Удалить рейс?','Рейс с подтверждёнными заявками сервер удалить не даст.',async()=>{
+      const res=await mutate('udalit_reys',{id:+id},s=>{s.reysy=s.reysy.filter(x=>String(x.id)!==String(id));});
+      if(res.error)toast('⛔ '+e(res.error),'er');
+      else toast('Рейс удалён.','ok',EFF==='demo'?demoUndo:(r?async()=>{await api('sozdat_reys',{napr:r.napr,data:String(r.data).slice(0,10),tip:r.tip,lim_g:r.lim_g,lim_v:r.lim_v});loadState();toast('Рейс восстановлен.','info');}:null));});}
+  else if(a==='set-occ'){
+    const id=b.dataset.id;const r=S.reysy.find(x=>String(x.id)===String(id));
+    const g=Math.round(+($('zk'+id).value||0)*1000),v=Math.round(+($('zm'+id).value||0)*1e6);
+    if(!(g>=0)||!(v>=0)){toast('Введите неотрицательные числа.','er');return;}
+    const og=r?r.g:0,ov=r?r.v:0;
+    await mutate('ust_zanyato',{id:+id,g,v},s=>{const rr=s.reysy.find(x=>String(x.id)===String(id));if(rr){rr.g=g;rr.v=v;}});
+    toast('Занятость рейса обновлена.','info',EFF==='demo'?demoUndo:async()=>{await api('ust_zanyato',{id:+id,g:og,v:ov});loadState();toast('Занятость возвращена.','info');});}
+  else if(a==='create-reys'){
+    b.disabled=true;
+    const payload={napr:$('nrN').value,data:$('nrD').value,tip:$('nrT').value,lim_g:+$('nrKg').value*1000,lim_v:+$('nrM3').value*1e6};
+    const res=await mutate('sozdat_reys',payload,s=>{s.reysy.push({id:'tmp'+Date.now(),napr:payload.napr,data:payload.data+' 00:00:00',tip:payload.tip,g:0,v:0,lim_g:payload.lim_g,lim_v:payload.lim_v});});
+    b.disabled=false;
+    $('nrMsg').innerHTML=res.error?'<div class="erbox">'+e(res.error)+'</div>':'<div class="okbox">Рейс создан и записан ('+engineLabel()+').</div>';
+    if(!res.error)toast('Рейс создан.','ok',EFF==='demo'?demoUndo:null);}
+  else if(a==='reset-demo'){confirmBox('Сбросить демо-данные?','Все заявки удалятся, рейсы пересоздаются: первый Верхоянска снова 3 900 кг / 15,85 м³.',async()=>{
+    await call('sbros');toast('Демо-данные сброшены.','info');loadState();});}
+  else if(a==='modal-no'){$('modal').classList.add('hid');modalCb=null;}
+  else if(a==='modal-yes'){$('modal').classList.add('hid');const cb=modalCb;modalCb=null;if(cb)cb();}
+});
+$('pmAdd').addEventListener('click',()=>{if(pmIdx!==null){addGood(pmIdx,1);$('pmodal').classList.add('hid');pmIdx=null;}});
+$('pmodal').addEventListener('click',ev=>{if(ev.target===$('pmodal')){$('pmodal').classList.add('hid');pmIdx=null;}});
+document.addEventListener('input',ev=>{
+  const id=ev.target.id;
+  if(['kont','consent','imya'].includes(id))updateSubmit();
+  if(id==='statSearch'){sessionStorage.setItem('sp_statSearch',ev.target.value);renderStatusList();}
+  if(id==='qSearch'){sessionStorage.setItem('sp_qSearch',ev.target.value);renderDisp();}
+});
+document.addEventListener('change',ev=>{
+  const id=ev.target.id;
+  if(id==='consent')updateSubmit();
+  if(id==='statFilter'||id==='statSort'){sessionStorage.setItem('sp_'+id,ev.target.value);renderStatusList();}
+  if(id==='qDir'){sessionStorage.setItem('sp_qDir',ev.target.value);renderDisp();}
+  if(id==='selAll'){const q=($('qSearch').value||'').toLowerCase().trim(),qd=$('qDir').value;
+    const pend=S.zayavki.filter(z=>z.status==='НА РАССМОТРЕНИИ'&&(!qd||z.napr===qd)&&(!q||[z.nomer,z.imya,z.kont].join(' ').toLowerCase().includes(q)));
+    if(ev.target.checked)pend.forEach(z=>selSet.add(z.nomer));else pend.forEach(z=>selSet.delete(z.nomer));
+    renderDisp();}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){$('modal').classList.add('hid');$('pmodal').classList.add('hid');pmIdx=null;closeDrawer();}
+  if(ev.key==='Enter'&&ev.target.id==='ps')document.querySelector('[data-act="disp-login"]').click();
+  if(ev.key==='Enter'&&ev.target.id==='statNomer')document.querySelector('[data-act="check-stat"]').click();
+});
+document.addEventListener('dragstart',ev=>{
+  const row=ev.target.closest('[data-cartrow]');if(!row)return;
+  dragIdx=+row.dataset.cartrow;ev.dataTransfer.effectAllowed='move';
+  try{ev.dataTransfer.setData('text/plain',String(dragIdx));}catch(x){}
+});
+document.addEventListener('dragover',ev=>{
+  const row=ev.target.closest('[data-cartrow]');if(!row||dragIdx===null)return;
+  ev.preventDefault();ev.dataTransfer.dropEffect='move';
+  document.querySelectorAll('.cartrow.dragover').forEach(x=>x.classList.remove('dragover'));
+  row.classList.add('dragover');
+});
+document.addEventListener('dragleave',ev=>{
+  const row=ev.target.closest('[data-cartrow]');if(row)row.classList.remove('dragover');
+});
+document.addEventListener('drop',ev=>{
+  const row=ev.target.closest('[data-cartrow]');if(!row||dragIdx===null)return;
+  ev.preventDefault();
+  const to=+row.dataset.cartrow;
+  if(to!==dragIdx){const item=cart.splice(dragIdx,1)[0];cart.splice(to,0,item);saveCart();renderCart();toast('Порядок состава изменён.','info');}
+  document.querySelectorAll('.cartrow.dragover').forEach(x=>x.classList.remove('dragover'));
+  dragIdx=null;
+});
+document.addEventListener('dragend',()=>{dragIdx=null;document.querySelectorAll('.cartrow.dragover').forEach(x=>x.classList.remove('dragover'));});
+window.addEventListener('storage',ev=>{if(ev.key===DBKEY&&EFF==='demo')loadState();});
+
+NAP.forEach(n=>{$('nrN').add(new Option(n,n));$('qDir').add(new Option(n,n));});
+$('nrD').value=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+$('pointList').innerHTML=NAP.map(n=>'<div class="item"><span class="emo">📍</span><b>'+e(n)+'</b><span class="meta">'+e(POINTS[n])+'</span><span class="meta">'+KM[n]+' км от Якутска</span></div>').join('');
+$('tarTable').innerHTML='<tr><th>Направление</th><th>₽/кг</th><th>₽/м³</th><th>пример 40 кг / 0,2 м³</th></tr>'+NAP.map(n=>'<tr><td>'+e(n)+'</td><td class="mono">'+TAR[n][0]+'</td><td class="mono">'+TAR[n][1].toLocaleString('ru-RU')+'</td><td class="mono" style="color:var(--aurora)">'+rub(Math.max(40*TAR[n][0],0.2*TAR[n][1]))+'</td></tr>').join('');
+['statSearch','statFilter','statSort','qSearch','qDir'].forEach(id=>{const v=sessionStorage.getItem('sp_'+id);if(v!==null&&$(id))$(id).value=v;});
+const savedDiag=sessionStorage.getItem('sp_diag');if(savedDiag)$('diagOut').innerHTML=savedDiag;
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+(function(){
+  const c=$('snow'),ctx=c.getContext('2d');let W,H,flakes=[];const run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR=Math.min(1.5,devicePixelRatio||1);
+  function size(){W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
+  size();addEventListener('resize',size);
+  for(let i=0;i<60;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,p:Math.random()*6.28});
+  function loop(){if(run&&!document.hidden){ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(238,247,255,.5)';
+    for(const f of flakes){f.y+=f.s;f.p+=.008;f.x+=Math.sin(f.p)*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();}}
+    requestAnimationFrame(loop);}
+  loop();
+})();
+
+if(sessionStorage.getItem('disp_ok')==='1')showPanel();
+const h=(location.hash||'').replace('#','');if(['shop','stat','disp','ref'].includes(h))tab(h);
+loadState();
+setInterval(()=>{if(!document.hidden&&!testing)loadState();},20000);
+</script>
+</body>
+</html>
