@@ -1,171 +1,1154 @@
-<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04070f">
 <title>Снего-Путь · Диспетчер</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛰%3C/text%3E%3C/svg%3E">
 <style>
-body{font:15px system-ui,sans-serif;margin:0;background:#eef3f8;color:#1c2836}
-header{background:#0b507f;color:#fff;padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-header h1{font-size:19px;margin:0}
-header a{margin-left:auto;color:#bcd6ea;text-decoration:none;font-size:14px}
-main{max-width:880px;margin:16px auto;padding:0 14px}
-.card{background:#fff;border:1px solid #dde6ee;border-radius:12px;padding:16px;margin-bottom:14px}
-h2{font-size:16px;margin:0 0 10px;color:#0b507f}
-input,select{padding:8px;border:1px solid #cfd9e3;border-radius:8px;font:inherit;margin:3px 0;max-width:100%}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f6;gap:8px;flex-wrap:wrap}
-button.a{background:#0f6aa8;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:700}
-button.r{background:#fff;color:#c0392b;border:1px solid #c0392b;border-radius:6px;padding:4px 10px;cursor:pointer}
-.ok{background:#eaf6ee;border-radius:8px;padding:10px;margin-top:8px}
-.er{background:#fdecea;color:#a93226;border-radius:8px;padding:10px;margin-top:8px}
-small,.m{color:#6b7a8c}.hid{display:none!important}
-</style></head><body>
-<header><h1>⛟ Снего-Путь · Диспетчер</h1><a href="index.html">← Витрина заказчика</a></header>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#04070f;--bg2:#071021;--sur:#0b1424;--sur2:#101c31;--line:rgba(148,190,255,.14);--line2:rgba(148,190,255,.3);--ink:#e9f0ff;--mut:#9db0d0;--dim:#67799c;--grn:#2ee6a8;--cyn:#4cc3ff;--vio:#8f7bff;--mag:#ff6ec7;--amb:#ffb454;--red:#ff5d6c;--ok:#37f5b5;--mono:"Cascadia Mono",Consolas,"Courier New",monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,#060b18);color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:15px;line-height:1.5}
+::selection{background:rgba(76,195,255,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#070d1a}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2b6f8f,#5b4fa8);border-radius:8px;border:2px solid #070d1a}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyn),var(--vio))}
+*{scrollbar-color:#3a6f9f #070d1a;scrollbar-width:thin}
+.aur{position:fixed;inset:-15vh -10vw;z-index:0;pointer-events:none;filter:blur(70px) saturate(1.25);opacity:.5}
+.aur i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aur i:nth-child(1){width:58vw;height:44vh;left:-6vw;top:-8vh;background:radial-gradient(closest-side,rgba(46,230,168,.5),transparent 70%);animation:dr1 47s ease-in-out infinite alternate}
+.aur i:nth-child(2){width:52vw;height:46vh;right:-8vw;top:-4vh;background:radial-gradient(closest-side,rgba(76,195,255,.5),transparent 70%);animation:dr2 61s ease-in-out infinite alternate}
+.aur i:nth-child(3){width:46vw;height:40vh;left:24vw;top:6vh;background:radial-gradient(closest-side,rgba(143,123,255,.42),transparent 70%);animation:dr3 53s ease-in-out infinite alternate}
+.aur i:nth-child(4){width:30vw;height:26vh;right:12vw;top:22vh;background:radial-gradient(closest-side,rgba(255,110,199,.24),transparent 70%);animation:dr2 71s ease-in-out infinite alternate-reverse}
+@keyframes dr1{to{transform:translate(9vw,7vh) scale(1.22)}}@keyframes dr2{to{transform:translate(-8vw,9vh) scale(1.15)}}@keyframes dr3{to{transform:translate(6vw,-6vh) scale(1.28)}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.7}
+.grain{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 20px;background:rgba(5,10,20,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;white-space:nowrap}
+.logo .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,#123a52,#1c2b5e);border:1px solid var(--line2);box-shadow:0 0 18px rgba(76,195,255,.25)}
+.logo small{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--mag);background:rgba(255,110,199,.1);border:1px solid rgba(255,110,199,.3);padding:2px 8px;border-radius:20px}
+.spacer{flex:1}
+.conn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(10,18,34,.7);color:var(--mut);font:600 12px var(--sans);padding:7px 12px;border-radius:20px;cursor:pointer;transition:.2s;position:relative}
+.conn:hover{border-color:var(--line2);color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amb);animation:pulse 1.4s ease-in-out infinite}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.file{background:var(--cyn);box-shadow:0 0 10px var(--cyn)}
+.dot.demo{background:var(--amb);box-shadow:0 0 10px var(--amb)}.dot.off{background:var(--red);box-shadow:0 0 10px var(--red);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.pop{position:absolute;top:calc(100% + 10px);right:0;width:300px;background:var(--sur2);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:60;text-align:left;font-size:12.5px;color:var(--mut)}
+.pop b{color:var(--ink)}.pop .row{margin:4px 0;word-break:break-all}
+.btn{border:1px solid var(--line2);background:rgba(16,28,49,.85);color:var(--ink);font:600 13px var(--sans);padding:9px 16px;border-radius:11px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--cyn);box-shadow:0 0 16px rgba(76,195,255,.2);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-p{background:linear-gradient(135deg,var(--grn),var(--cyn));color:#04121a;border:0;font-weight:800;box-shadow:0 4px 20px rgba(46,230,168,.3)}
+.btn-p:hover{box-shadow:0 6px 26px rgba(46,230,168,.5);filter:brightness(1.06)}
+.btn-d{border-color:rgba(255,93,108,.45);color:#ff8b96;background:rgba(255,93,108,.07)}
+.btn-d:hover{background:rgba(255,93,108,.16);border-color:var(--red)}
+.btn-s{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn-g{background:transparent;border-color:transparent;color:var(--mut)}
+.btn-g:hover{color:var(--ink);border-color:var(--line2);box-shadow:none}
+.ibtn{width:30px;height:30px;padding:0;border-radius:8px;font-size:14px}
+main{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.card{background:linear-gradient(180deg,var(--sur),#0a1120);border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .25s}
+.card:hover{border-color:var(--line2)}
+input[type=text],input[type=password],input[type=datetime-local],select{width:100%;background:#0a1120;border:1px solid var(--line);color:var(--ink);font:500 14px var(--sans);padding:10px 12px;border-radius:10px;outline:none;transition:.18s}
+input:focus,select:focus{border-color:var(--cyn);box-shadow:0 0 0 3px rgba(76,195,255,.15)}
+input::placeholder{color:var(--dim)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239db0d0' fill='none' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;cursor:pointer}
+label.f{display:block;font:600 12px var(--sans);color:var(--mut);margin:0 0 5px 2px}
+.frow{margin-bottom:12px}
+.pwrap{position:relative}.pwrap .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--dim);cursor:pointer;font-size:15px;padding:5px}
+.err{color:#ff8b96;font-size:12.5px;margin-top:8px}
+.note{color:var(--mut);font-size:13px;margin-bottom:12px}.note b{color:var(--amb)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--sans);letter-spacing:.6px;padding:4px 10px;border-radius:20px;border:1px solid;white-space:nowrap}
+.st-p{color:var(--amb);border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.09)}
+.st-p::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amb);animation:pulse 1.4s infinite}
+.st-ok{color:var(--ok);border-color:rgba(55,245,181,.4);background:rgba(55,245,181,.08)}
+.st-no{color:var(--red);border-color:rgba(255,93,108,.4);background:rgba(255,93,108,.08)}
+.st-c{color:var(--mut);border-color:rgba(157,176,208,.35);background:rgba(157,176,208,.07)}
+.tag{display:inline-flex;font:600 11px var(--sans);color:var(--cyn);background:rgba(76,195,255,.09);border:1px solid rgba(76,195,255,.25);padding:2px 8px;border-radius:14px;align-items:center;gap:5px}
+.tag.v{color:var(--vio);border-color:rgba(143,123,255,.35);background:rgba(143,123,255,.09)}
+.tag.a{color:var(--amb);border-color:rgba(255,180,84,.35);background:rgba(255,180,84,.08)}
+.tag.g{color:var(--grn);border-color:rgba(46,230,168,.35);background:rgba(46,230,168,.08)}
+.mono{font-family:var(--mono)}
+.gate{max-width:440px;margin:9vh auto}
+.gate .lock{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#123a52,#2b2660);border:1px solid var(--line2);box-shadow:0 0 40px rgba(143,123,255,.3)}
+.gate h2{text-align:center;font-size:22px;margin-bottom:6px}
+.gate .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
+.hintbox{border:1px dashed rgba(255,180,84,.4);background:rgba(255,180,84,.06);color:#ffd9a3;border-radius:11px;padding:10px 13px;font-size:12.5px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;background:radial-gradient(closest-side,var(--kc),transparent 70%)}
+.kpi b{display:block;font:800 28px var(--mono);color:var(--ki)}
+.kpi span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.shead{display:flex;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap;scroll-margin-top:86px}
+.shead h2{font-size:19px;font-weight:800}
+.shead .sub{color:var(--dim);font-size:12.5px;width:100%}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lg{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--sans);color:var(--mut);border:1px solid var(--line);padding:3px 10px;border-radius:16px}
+.lg i{width:14px;height:10px;border-radius:3px;display:inline-block}
+.chartwrap{max-height:330px;overflow:auto}
+.chartwrap svg{display:block;width:100%;height:auto;min-width:560px}
+.cform{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cform .full{grid-column:1/-1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input[type=text]{max-width:220px}.toolbar select{width:auto;min-width:160px}
+.selall{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);cursor:pointer;user-select:none}
+.selall input,.qchk input,.mctl input{width:17px;height:17px;accent-color:var(--grn);cursor:pointer}
+.selcnt{font:700 12px var(--mono);color:var(--cyn)}
+.qrow{display:grid;grid-template-columns:28px 1fr 170px auto;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(11,20,36,.7);margin-bottom:9px;cursor:pointer;transition:.15s}
+.qrow:hover{border-color:var(--line2);transform:translateY(-1px)}
+.qrow.sel{border-color:rgba(46,230,168,.5);background:rgba(46,230,168,.05)}
+.qrow .qn{font:800 14px var(--mono);color:var(--cyn)}
+.qrow .qi{font-size:12.5px;color:var(--mut);margin-top:2px}.qrow .qi b{color:var(--ink)}
+.qrow .qs{font:600 12px var(--mono);color:var(--mut);text-align:right;line-height:1.7}
+.qrow .qs b{color:var(--grn);font-size:14px}
+.qacts{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.rcard{padding:16px}.rcard.flash{animation:flash 1.4s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(46,230,168,.6)}100%{box-shadow:none}}
+.rhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px}.rhead b{font-size:16px}
+.rdot{width:11px;height:11px;border-radius:4px;flex:none}
+.rdates{font-size:12px;color:var(--mut);margin-bottom:8px}
+.rpath{font-size:11.5px;color:var(--dim);border-left:2px solid var(--line2);padding-left:9px;margin-bottom:10px}
+.meter{height:9px;border-radius:6px;background:rgba(148,190,255,.1);overflow:hidden;margin:3px 0 2px}
+.meter i{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.meter i.hatch{background-image:repeating-linear-gradient(45deg,var(--mc) 0 3px,transparent 3px 7px)!important;border:1px solid var(--mc)}
+.ml{display:flex;justify-content:space-between;gap:8px;font:600 11.5px var(--mono);color:var(--mut);margin-bottom:8px}
+.ml b{color:var(--ink)}
+.rz{display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;color:var(--mut);flex-wrap:wrap}
+.rz .mono{color:var(--cyn);font-weight:700}.rz .sp{flex:1}
+.occ{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.occ .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.occ .row .frow{margin:0;flex:1;min-width:90px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rfoot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.empty{padding:32px;text-align:center;color:var(--dim)}.empty .e{font-size:36px;display:block;margin-bottom:10px}
+details.arch{margin-top:20px}
+details.arch summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--mut);padding:10px 0;list-style:none}
+details.arch summary::before{content:"▸ ";color:var(--cyn)}
+details.arch[open] summary::before{content:"▾ "}
+.warn{display:flex;gap:9px;padding:10px 13px;border-radius:11px;font-size:13px;margin-bottom:8px;border:1px solid;align-items:flex-start}
+.warn.bad{color:#ffb3ba;border-color:rgba(255,93,108,.4);background:rgba(255,93,108,.08)}
+.warn.good{color:#a9f5d8;border-color:rgba(55,245,181,.35);background:rgba(55,245,181,.06)}
+.warn.info{color:#bcd9ff;border-color:rgba(76,195,255,.35);background:rgba(76,195,255,.06)}
+.warn.amb{color:#ffd9a3;border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.07)}
+.asg{display:flex;gap:11px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.15s;font-size:13px}
+.asg:hover{border-color:var(--line2)}
+.asg.fit{border-color:rgba(55,245,181,.35)}
+.asg.fit:hover{border-color:var(--ok);background:rgba(55,245,181,.05)}
+.asg.nofit{opacity:.55;cursor:not-allowed}
+.asg input{width:16px;height:16px;accent-color:var(--grn);flex:none}
+.asg .sp{flex:1}.asg b{font-size:13.5px}.asg small{display:block;color:var(--dim);font-size:11.5px}
+.fitb{font:800 10px var(--sans);padding:3px 8px;border-radius:10px;white-space:nowrap}
+.fitb.y{color:#04121a;background:var(--ok)}.fitb.n{color:#ffb3ba;background:rgba(255,93,108,.15);border:1px solid rgba(255,93,108,.4)}
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(2,5,11,.72);backdrop-filter:blur(6px)}
+.dialog{position:relative;width:100%;max-width:540px;max-height:88vh;overflow:auto;background:linear-gradient(180deg,#0e1830,#0a1120);border:1px solid var(--line2);border-radius:18px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:mup .28s cubic-bezier(.2,.9,.3,1.2)}
+.dialog.wide{max-width:760px}
+@keyframes mup{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.dialog .mx{position:absolute;top:12px;right:12px}
+.dialog h3{font-size:19px;margin-bottom:6px;padding-right:34px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dialog h4{font-size:14px;margin:16px 0 9px;color:var(--cyn);letter-spacing:.3px}
+.dialog .msub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.drawer{position:fixed;inset:0;z-index:70}.drawer[hidden]{display:none}
+.dpanel{position:absolute;right:0;top:0;bottom:0;width:460px;max-width:100%;background:linear-gradient(180deg,#0e1830,#080f1e);border-left:1px solid var(--line2);box-shadow:-20px 0 60px rgba(0,0,0,.6);overflow-y:auto;padding:22px;animation:din .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes din{from{transform:translateX(60px);opacity:0}}
+.srow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mut);padding:7px 0;border-bottom:1px dashed rgba(148,190,255,.1)}
+.srow b{color:var(--ink);font-family:var(--mono);font-weight:700}
+.sost{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:11px;background:rgba(10,17,32,.6)}
+.predline{font-size:13px;padding:10px 12px;border-radius:11px;margin:10px 0;border:1px solid rgba(55,245,181,.3);background:rgba(55,245,181,.06);color:#a9f5d8}
+.tl{display:flex;flex-direction:column;margin:14px 0}
+.tl .t{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tl .t::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:rgba(148,190,255,.15)}
+.tl .t:last-child::before{display:none}
+.tl .td{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid var(--dim);background:#0a1120;margin-top:2px;z-index:1}
+.tl .t.done .td{border-color:var(--ok);background:var(--ok);box-shadow:0 0 10px rgba(55,245,181,.5)}
+.tl .t.act .td{border-color:var(--amb);background:var(--amb);animation:pulse 1.4s infinite}
+.tl .t.bad .td{border-color:var(--red);background:var(--red)}
+.tl .tt{font-size:13.5px;font-weight:700}.tl .t small{display:block;color:var(--dim);font-size:11.5px;font-weight:400}
+#toasts{position:fixed;top:74px;right:16px;z-index:120;display:flex;flex-direction:column;gap:9px;max-width:min(360px,90vw)}
+.toast{display:flex;gap:10px;align-items:flex-start;background:#0e1830;border:1px solid var(--line2);border-left:4px solid var(--cyn);border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.55);animation:tin .3s cubic-bezier(.2,.9,.3,1.2)}
+.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--red)}.toast.warn{border-left-color:var(--amb)}
+.toast .tx{flex:1}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}}
+.toast.bye{opacity:0;transform:translateX(30px);transition:.3s}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rv{opacity:0;transform:translateY(16px)}.rv.on{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+/* ---- карта сети ---- */
+.mapctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(10,17,32,.55)}
+.mchips{display:flex;gap:6px;flex-wrap:wrap}
+.mchip{border:1px solid var(--line);background:transparent;color:var(--mut);font:600 11.5px var(--sans);padding:5px 11px;border-radius:18px;cursor:pointer;transition:.15s}
+.mchip:hover{color:var(--ink);border-color:var(--line2)}
+.mchip.on{color:#04121a;background:linear-gradient(135deg,var(--grn),var(--cyn));border-color:transparent;font-weight:800}
+.mctl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap}
+.mapctl select{width:auto;min-width:132px;padding:6px 28px 6px 10px;font-size:12px}
+.mapwrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%,#0a1730,#060b18 70%)}
+.mapwrap svg{display:block;width:100%;min-width:720px;height:auto}
+.node{cursor:pointer}
+.node .nc{fill:#5f7fa8;stroke:#081222;stroke-width:2;transition:.2s}
+.node:hover .nc{fill:#fff}
+.node text{font:600 11px var(--sans);fill:#8fa3c6;transition:.2s}
+.node:hover text{fill:#e9f0ff}
+.node .ns{font:700 9.5px var(--mono);fill:#67799c}
+.node.has .nc{fill:var(--grn);filter:drop-shadow(0 0 5px rgba(46,230,168,.8))}
+.node.has .ns{fill:var(--grn)}
+.node.free .nc{fill:var(--cyn)}
+.node.free .ns{fill:#7fb6e0}
+.node.block .nc{fill:#6b4a55;stroke:#2a1a22}
+.node.block .ns{fill:#c98a95}
+.node.sel .nc{stroke:var(--grn);stroke-width:3}
+.node.sel text{fill:#fff;font-weight:800}
+.node.dim{opacity:.2}
+.rt{fill:none;stroke-width:1.3}
+.rt.road{stroke:rgba(76,195,255,.34);stroke-dasharray:none}
+.rt.water{stroke:rgba(143,123,255,.34);stroke-dasharray:5 4}
+.rt.closed{stroke:rgba(120,150,190,.12)}
+.rt.hot{stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(46,230,168,.6))}
+.rt.road.hot{stroke:var(--grn)}
+.rt.water.hot{stroke:var(--vio)}
+.hubp{transform-origin:center;transform-box:fill-box;animation:hub 2.6s ease-out infinite}
+@keyframes hub{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.mapstat{display:flex;gap:14px;flex-wrap:wrap;font:600 12px var(--mono);color:var(--mut);margin-top:10px}
+.mapstat b{color:var(--grn)}
+/* ---- паспорт направления ---- */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:12px}
+.way{border:1px solid var(--line);border-radius:13px;padding:13px;background:rgba(10,17,32,.6)}
+.way.ok{border-color:rgba(55,245,181,.35);background:rgba(55,245,181,.05)}
+.way.shut{border-color:rgba(255,180,84,.35);background:rgba(255,180,84,.05)}
+.way.none{border-color:rgba(255,93,108,.3);background:rgba(255,93,108,.05)}
+.way .wh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;margin-bottom:7px}
+.way b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:3px}
+.way small{display:block;font-size:11.5px;color:var(--dim);line-height:1.55}
+.wb{font:800 9.5px var(--sans);letter-spacing:.6px;padding:3px 8px;border-radius:9px;white-space:nowrap}
+.wb.y{color:#04121a;background:var(--ok)}.wb.s{color:#04121a;background:var(--amb)}.wb.n{color:#ffb3ba;background:rgba(255,93,108,.18);border:1px solid rgba(255,93,108,.4)}
+.plist{display:flex;flex-direction:column;gap:7px;margin-bottom:6px}
+.pitem{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--mut)}
+.pitem .sp{flex:1}
+.pedit{border:1px solid var(--line2);border-radius:14px;padding:15px;background:rgba(76,195,255,.04)}
+.tiprow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.tipopt{flex:1;min-width:210px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;transition:.15s;font-size:12.5px;display:flex;gap:9px;align-items:flex-start}
+.tipopt:hover{border-color:var(--line2)}
+.tipopt.on{border-color:var(--grn);background:rgba(46,230,168,.07)}
+.tipopt.off{opacity:.5;cursor:not-allowed}
+.tipopt input{width:16px;height:16px;accent-color:var(--grn);margin-top:2px;flex:none}
+.tipopt b{display:block;font-size:13px;color:var(--ink)}
+.tipopt small{display:block;color:var(--dim);font-size:11px;line-height:1.5}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:22px 20px;text-align:center;color:var(--dim);font-size:13px;background:rgba(5,10,20,.6)}
+footer a{color:var(--cyn);text-decoration:none;font-weight:600}footer a:hover{color:var(--grn)}
+:focus-visible{outline:2px solid var(--cyn);outline-offset:2px}
+noscript{display:block;padding:40px;text-align:center;color:var(--amb)}
+@media(max-width:1080px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.ways{grid-template-columns:1fr}}
+@media(max-width:640px){header{padding:8px 12px}main{padding:14px 12px 50px}
+ .qrow{grid-template-columns:24px 1fr}.qrow .qs{grid-column:2;text-align:left;display:flex;gap:12px}.qacts{grid-column:1/-1;justify-content:flex-start}
+ .cform{grid-template-columns:1fr}.dialog{padding:18px}
+ .dpanel{width:100%;top:auto;height:88vh;border-left:0;border-top:1px solid var(--line2);border-radius:18px 18px 0 0}}
+@media(prefers-reduced-motion:reduce){.aur i,.dot,.st-p::before,.hubp{animation:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<noscript>Для работы сайта включите JavaScript.</noscript>
+
+<header>
+ <div class="logo"><span class="ic">🛰</span>Снего-Путь · Диспетчер<small>закрытая зона</small></div>
+ <div class="spacer"></div>
+ <button class="btn btn-s" data-act="gomap">🗺 Карта сети</button>
+ <button class="conn" id="connBtn" data-act="conn"><span class="dot" id="connDot"></span><span id="connTxt">подключение…</span></button>
+ <button class="btn btn-s btn-g" id="refBtn" data-act="refresh" hidden>⟳ Обновить</button>
+ <button class="btn btn-s" id="outBtn" data-act="logout" hidden>Выйти</button>
+</header>
+
 <main>
+<section id="gate" class="gate card rv on">
+ <div class="lock">🔐</div>
+ <h2>Вход диспетчера</h2>
+ <p class="sub">Закрытая зона. Доступ только у сотрудников службы доставки: сервер проверяет права на каждый запрос.</p>
+ <div class="frow"><label class="f" for="gLogin">Логин</label><input type="text" id="gLogin" value="dispetcher" autocomplete="username"></div>
+ <div class="frow"><label class="f" for="gPass">Пароль</label><div class="pwrap"><input type="password" id="gPass" value="disp2024" autocomplete="current-password"><button class="eye" data-act="eye" aria-label="Показать пароль">👁</button></div></div>
+ <button class="btn btn-p" style="width:100%;padding:12px" id="gBtn" data-act="login">Войти</button>
+ <div class="err" id="gErr"></div>
+ <div class="hintbox">📋 Для проверки: логин <b class="mono">dispetcher</b>, пароль <b class="mono">disp2024</b> — поля уже заполнены, можно сразу нажать «Войти».</div>
+ <div id="gOff" hidden style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+  <button class="btn btn-s" data-act="recon">Повторить подключение</button>
+  <button class="btn btn-s" data-act="demo">Демо-режим (браузер)</button>
+ </div>
+</section>
 
-<!-- ВХОД -->
-<div class="card" id="loginCard"><h2>Вход диспетчера</h2>
- <input id="lg" placeholder="Логин"> <input id="ps" type="password" placeholder="Пароль">
- <button class="a" onclick="voyti()">Войти</button>
- <div class="m">Демо-доступ: dispetcher / disp2024</div>
- <div id="lgErr"></div></div>
+<section id="app" hidden>
+ <div class="kpis">
+  <div class="card kpi rv" style="--kc:rgba(255,180,84,.2);--ki:var(--amb)"><b id="kQueue">0</b><span>заявок в очереди</span></div>
+  <div class="card kpi rv" style="--kc:rgba(55,245,181,.2);--ki:var(--ok)"><b id="kOk">0</b><span>подтверждено</span></div>
+  <div class="card kpi rv" style="--kc:rgba(76,195,255,.2);--ki:var(--cyn)"><b id="kReys">0</b><span>рейсов впереди</span></div>
+  <div class="card kpi rv" style="--kc:rgba(143,123,255,.2);--ki:var(--vio)"><b id="kFree">0</b><span>свободно, кг</span></div>
+ </div>
 
-<!-- ПАНЕЛЬ -->
-<div id="panel" class="hid">
+ <div class="shead rv" id="mapAnchor"><h2>🗺 Карта сети · 24 направления</h2>
+  <span class="sub">Кликните по посёлку — откроется паспорт направления: доступные пути, сезон, рейсы и создание нового рейса прямо в окне.</span></div>
+ <div class="card rv">
+  <div class="mapctl">
+   <div class="mchips" id="mapFilter">
+    <button class="mchip on" data-act="mf" data-f="all">Все</button>
+    <button class="mchip" data-act="mf" data-f="has">С рейсами</button>
+    <button class="mchip" data-act="mf" data-f="noreys">Без рейсов</button>
+    <button class="mchip" data-act="mf" data-f="road">🛣 Наземные</button>
+    <button class="mchip" data-act="mf" data-f="water">🚢 Водные</button>
+    <button class="mchip" data-act="mf" data-f="two">Два пути</button>
+    <button class="mchip" data-act="mf" data-f="block">⛔ Недоступны в сезоне</button>
+   </div>
+   <span class="spacer"></span>
+   <label class="mctl"><input type="checkbox" id="mRoad" data-in="mroad" checked>наземные линии</label>
+   <label class="mctl"><input type="checkbox" id="mWater" data-in="mwater" checked>водные линии</label>
+   <label class="mctl"><input type="checkbox" id="mLabels" data-in="mlabels" checked>подписи</label>
+   <select id="mSeason" data-in="mseason" title="Сезон для оценки доступности">
+    <option value="now">Сезон: сегодня</option>
+    <option value="winter">Сезон: зима (январь)</option>
+    <option value="nav">Сезон: навигация (июль)</option>
+   </select>
+   <button class="btn btn-s btn-g" data-act="mreset">Сбросить вид</button>
+  </div>
+  <div class="legend">
+   <span class="lg"><i style="background:#2ee6a8"></i>есть рейсы</span>
+   <span class="lg"><i style="background:#4cc3ff"></i>путь открыт, рейсов нет</span>
+   <span class="lg"><i style="background:#6b4a55"></i>в выбранном сезоне недоступен</span>
+   <span class="lg"><i style="background:rgba(76,195,255,.6)"></i>наземный путь (автодорога / зимник)</span>
+   <span class="lg"><i style="background:repeating-linear-gradient(90deg,#8f7bff 0 4px,transparent 4px 7px)"></i>водный путь (река / море)</span>
+  </div>
+  <div class="mapwrap" id="mapBox"></div>
+  <div class="mapstat" id="mapStat"></div>
+ </div>
 
- <div class="card"><h2>Создать рейс</h2><div class="g">
-  <div><label>Направление (куда)</label><select id="nrN"></select></div>
-  <div><label>Дата выезда из Якутска</label><input id="nrD" type="date"></div>
-  <div><label>Тип транспорта</label><select id="nrT"><option>зимник</option><option>навигация</option></select></div>
-  <div><label>Лимит веса, кг</label><input id="nrKg" type="number" value="4000"></div>
-  <div><label>Лимит объёма, м³</label><input id="nrM3" type="number" step="0.1" value="16"></div></div>
-  <div class="m">Груз прибывает в пункт выдачи через 3 дня после выезда. Лимиты по умолчанию: 4 000 кг и 16 м³.</div>
-  <button class="a" onclick="sozdatReys()">Создать рейс</button>
-  <button class="r" onclick="sbrosDemo()">Сбросить демо-данные</button>
-  <div id="nrMsg"></div></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card rv">
+   <div class="shead" style="margin-top:0"><h2>📊 Загрузка флота</h2><span class="sub">Сплошные полосы — вес, штрихованные — объём. Цвет — по направлению.</span></div>
+   <div class="legend" id="fleetLegend"></div>
+   <div class="chartwrap" id="fleetChart"></div>
+  </div>
+  <div class="card rv">
+   <div class="shead" style="margin-top:0"><h2>🚚 Создать рейс</h2></div>
+   <div class="cform">
+    <div class="frow full"><label class="f" for="rNapr">Направление</label><select id="rNapr" data-in="rnapr"></select></div>
+   </div>
+   <div id="rInfra" style="margin-bottom:12px"></div>
+   <div class="cform">
+    <div class="frow full"><label class="f" for="rTip">Тип рейса</label>
+     <select id="rTip" data-in="rtip">
+      <option value="зимник">зимник (наземный путь: автодорога или лёд)</option>
+      <option value="навигация">навигация (водный путь: река или море)</option>
+     </select></div>
+    <div class="frow"><label class="f" for="rData">Дата выезда</label><input type="datetime-local" id="rData" data-in="rdate"></div>
+    <div class="frow" style="display:flex;align-items:flex-end"><button class="btn btn-s" style="width:100%" data-act="rwin">📅 Ближайшее окно</button></div>
+    <div class="frow"><label class="f" for="rKg">Лимит веса, кг</label><input type="text" id="rKg" inputmode="decimal" value="4000"></div>
+    <div class="frow"><label class="f" for="rV">Лимит объёма, м³</label><input type="text" id="rV" inputmode="decimal" value="16"></div>
+   </div>
+   <p class="note">Прибытие через 3 дня после выезда. Лимиты по умолчанию: 4 000 кг и 16 м³ (отсек 5 × 2 × 1,6 м).</p>
+   <div id="rSeason"></div>
+   <div style="display:flex;gap:9px;flex-wrap:wrap">
+    <button class="btn btn-p" id="rGo" data-act="create">Создать рейс</button>
+    <button class="btn" data-act="gomap">🗺 Выбрать на карте</button>
+    <button class="btn btn-d" data-act="sbros">Сбросить к демо</button>
+   </div>
+   <div class="err" id="rErr"></div>
+   <p class="note mono" id="lastUpd" style="margin:12px 0 0;font-size:11px"></p>
+  </div>
+ </div>
 
- <div id="ochered"></div>
- <div id="reysy"></div>
-</div>
+ <div class="shead rv"><h2>📥 Очередь <span class="tag" id="queueCount">0</span></h2></div>
+ <div class="card rv">
+  <div class="toolbar">
+   <input type="text" id="qSearch" data-in="q" placeholder="Поиск: номер, имя, контакт…">
+   <select id="qDir" data-in="qdir"><option value="">все направления</option></select>
+   <label class="selall"><input type="checkbox" id="selAll" data-in="selall">все</label>
+   <span class="selcnt" id="qSelCnt">0 выбрано</span>
+   <span class="spacer"></span>
+   <button class="btn btn-s btn-p" id="bulkAsg" data-act="bulkasg" disabled>Назначить ближайший рейс</button>
+   <button class="btn btn-s btn-d" id="bulkRej" data-act="bulkrej" disabled>Отклонить</button>
+   <button class="btn btn-s btn-g" id="bulkClr" data-act="bulkclr" disabled>Снять</button>
+  </div>
+  <div id="queueList"></div>
+ </div>
 
+ <div class="shead rv"><h2>🗓 Рейсы и загрузка</h2>
+  <span class="sub">Тип рейса указан с расшифровкой: зимник — наземный путь, навигация — водный. Рейсы вне сезона помечены предупреждением.</span></div>
+ <div class="rgrid" id="reysGrid"></div>
+
+ <details class="arch rv">
+  <summary>Архив: отклонённые и отменённые <span class="tag" id="archCount">0</span></summary>
+  <div id="archList" style="margin-top:10px"></div>
+ </details>
+</section>
 </main>
 
+<footer>
+ 🛰 Снего-Путь · кабинет диспетчера · учебная практика, кейс 2<br>
+ <a href="index.html">⛟ Витрина заказчика</a><br>
+ <span style="font-size:11.5px">PHP · MySQL / flock · vanilla JS</span>
+</footer>
+
+<div class="modal" id="modal" hidden><div class="scrim" data-act="mclose"></div><div class="dialog" role="dialog" aria-modal="true" id="mCard"></div></div>
+<div class="drawer" id="drawer" hidden><div class="scrim" data-act="dclose"></div><aside class="dpanel" id="dBody"></aside></div>
+<div id="toasts"></div>
+
 <script>
-const API='api.php';
-const NAP=['Верхоянск','Оймякон','Тикси'];
-const POINTS={'Верхоянск':'п. Верхоянск, ул. Центральная, 12','Оймякон':'п. Оймякон, ул. Таёжная, 5','Тикси':'п. Тикси, ул. Портовая, 3'};
-const DNI_V_PUTI=3;
-const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kg=g=>(Number(g)/1000).toLocaleString('ru-RU',{maximumFractionDigits:3});
-const m3=v=>(Number(v)/1e6).toLocaleString('ru-RU',{maximumFractionDigits:4});
-const rub=x=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
-const dt=s=>{const d=new Date(String(s).replace(' ','T'));return isNaN(d)?s:d.toLocaleDateString('ru-RU');};
-const $=id=>document.getElementById(id);
+(()=>{ 'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=x=>Number(x)||0,p2=n=>String(n).padStart(2,'0');
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const pd=s=>new Date(String(s).replace(' ','T'));
+const sqlDate=t=>`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}`;
+const locDate=t=>`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}T${p2(t.getHours())}:${p2(t.getMinutes())}`;
+const fmtDate=s=>{const d=pd(s);return isNaN(d)?'—':`${d.getDate()} ${MON[d.getMonth()]} · ${WD[d.getDay()]} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const fmtShort=s=>{const d=pd(s);return isNaN(d)?'—':`${p2(d.getDate())}.${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const plus3=s=>{const d=pd(s);d.setDate(d.getDate()+3);return `${d.getDate()} ${MON[d.getMonth()]}`};
+const money=n=>N(n).toLocaleString('ru-RU')+' ₽';
+const kg=g=>(N(g)/1000).toLocaleString('ru-RU',{maximumFractionDigits:3});
+const m3=v=>(N(v)/1e6).toLocaleString('ru-RU',{maximumFractionDigits:4});
+const num=(s,d)=>{const x=parseFloat(String(s).replace(',','.'));return isNaN(x)?d:x};
+const ruP=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b>1&&b<5?1:b===1?0:2]};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-// ===== Авторизация (простая, для учебной практики) =====
-function voyti(){
- if($('lg').value.trim()==='dispetcher' && $('ps').value==='disp2024'){
-  sessionStorage.setItem('disp_ok','1'); pokazatPanel();
- } else { $('lgErr').innerHTML='<div class="er">Неверный логин или пароль.</div>'; }
-}
-function pokazatPanel(){
- $('loginCard').classList.add('hid'); $('panel').classList.remove('hid');
- NAP.forEach(n=>$('nrN').add(new Option(n,n)));
- zagruzit();
-}
+/* ================= инфраструктура направлений =================
+   r (наземный путь): null | [kind, название, описание]
+       kind 'auto'   — круглогодичная автодорога
+       kind 'zimnik' — автозимник по льду и тундре, ноябрь–апрель
+   w (водный путь):   null | [kind, название, описание, с месяца, по месяц]
+       kind 'river' — речной причал, kind 'sea' — морской порт            */
+const ZM=[11,4];
+const DIRS={
+'Айхал':{km:1020,ad:'ул. Юбилейная, 4',xy:[80,205],
+ r:['auto','Автодорога Анабар–Айхал','через Вилюйск и Анабар, асфальт и гравий, круглый год'],w:null,
+ land:'Плато Анабара, алмазный карьер. Вокруг термокарстовые озёра, судоходных рек нет.',
+ note:'Только наземный путь. Озёра не связаны с реками — баржа сюда не дойдёт.'},
+'Батагай':{km:900,ad:'ул. Огородная, 7',xy:[452,178],
+ r:['zimnik','Янский автозимник','Якутск → Верхоянский хребет → Батагай, лёд и тундра'],
+ w:['river','р. Яна, причал Батагай','баржа из Якутска по Лене, далее Яна',6,9],
+ land:'Долина Яны за Верхоянским хребтом, тайга и наледи.',
+ note:'Два пути: зимой — автозимник через хребет, летом — баржа по Яне.'},
+'Батагай-Алыта':{km:1100,ad:'ул. Советская, 12',xy:[428,332],
+ r:['zimnik','Кобяйский автозимник','Якутск → Кобяй → Батагай-Алыта, лёд и аласы'],w:null,
+ land:'Степная котловина, аласные озёра. Река Кобюкяне мелкая, причала нет.',
+ note:'Только зимник. Озёра вокруг посёлка несудоходны — водного пути нет.'},
+'Белая Гора':{km:1350,ad:'ул. Молодёжная, 3',xy:[662,158],
+ r:['zimnik','Индигирский автозимник','Усть-Нера → Томтор → Белая Гора, лёд Индигирки'],
+ w:['river','р. Индигирка, причал Белая Гора','баржа через Усть-Неру, нижняя Индигирка',6,9],
+ land:'Низовья Индигирки, тундра и озёра-старицы.',
+ note:'Два пути: зимник по руслу Индигирки и баржа в короткую навигацию.'},
+'Верхоянск':{km:670,ad:'ул. Почтовая, 5',xy:[418,250],
+ r:['zimnik','Автозимник через Батагай','Якутск → Батагай → Верхоянск, лёд р. Яна'],
+ w:['river','р. Яна, причал Верхоянск','баржа из Якутска по Лене и Яне',6,9],
+ land:'Горная долина Яны, тайга и наледи. Полюс холода северного полушария.',
+ note:'Два пути: автозимник по льду и баржа в навигацию.'},
+'Вилюйск':{km:600,ad:'ул. Октябрьская, 21',xy:[220,300],
+ r:['auto','Трасса «Вилюй» А331','Якутск → Вилюйск, асфальт, круглый год'],
+ w:['river','р. Вилюй, причал Вилюйск','баржа по Лене и Вилюю',6,10],
+ land:'Долина Вилюя, сосновые боры и пойменные озёра.',
+ note:'Два пути: круглогодичная трасса и баржа по Вилюю.'},
+'Жиганск':{km:1050,ad:'ул. Ленина, 14',xy:[330,225],
+ r:['zimnik','Ленский автозимник','Якутск → Сангар → Жиганск, лёд Лены'],
+ w:['river','р. Лена, причал Жиганск','баржа из Якутска вверх по Лене',6,10],
+ land:'Берег Лены ниже Сангара, тайга и скальные обнажения.',
+ note:'Два пути: зимник по льду Лены и баржа в навигацию.'},
+'Зырянка':{km:1500,ad:'ул. Набережная, 9',xy:[800,272],
+ r:['zimnik','Колымский автозимник','Усть-Нера → Зырянка, лёд Колымы'],
+ w:['river','р. Колыма, причал Зырянка','баржа из Зелёного Мыса по Колыме',6,9],
+ land:'Пойма Колымы, озёра-старицы и лиственничная тайга.',
+ note:'Два пути: зимник и речная баржа по Колыме.'},
+'Ленск':{km:840,ad:'ул. Победы, 33',xy:[120,450],
+ r:['auto','Трасса «Лена» А360','Якутск → Ленск, асфальт, круглый год'],
+ w:['river','р. Лена, порт Осетрово','крупнейший речной порт Якутии',6,10],
+ land:'Долина Лены, тайга. Порт Осетрово — перевалочная база всего севера.',
+ note:'Два пути: федеральная трасса и главный речной порт республики.'},
+'Мирный':{km:820,ad:'ул. Тихонова, 17',xy:[90,300],
+ r:['auto','Трасса «Вилюй» А331','Якутск → Нюрба → Мирный, асфальт, круглый год'],w:null,
+ land:'Алмазный карьер и тайга. Вилюй в стороне, грузового причала нет — вокруг озёра.',
+ note:'Только наземный путь: карьерные озёра и Вилюй без причала не дают водного пути.'},
+'Нюрба':{km:830,ad:'ул. Степана Васильева, 26',xy:[150,345],
+ r:['auto','Трасса «Вилюй» А331','Якутск → Нюрба, асфальт, круглый год'],
+ w:['river','р. Вилюй, причал Нюрба','баржа по Лене и Вилюю',6,10],
+ land:'Долина Вилюя, пойменные луга и озёра.',
+ note:'Два пути: трасса и баржа по Вилюю.'},
+'Оймякон':{km:900,ad:'ул. Индигирская, 2',xy:[592,438],
+ r:['auto','Колымская трасса Р504','Якутск → Хандыга → Томтор → Оймякон, круглый год'],w:null,
+ land:'Котловина Индигирки, полюс холода. Река в верховьях мелкая, вокруг аласные озёра.',
+ note:'Только наземный путь. Индигирка здесь несудоходна, озёра замкнуты — воды нет.'},
+'Олёкминск':{km:650,ad:'ул. Спасская, 18',xy:[205,485],
+ r:['auto','Трасса «Лена» А360','Якутск → Олёкминск, асфальт, круглый год'],
+ w:['river','р. Лена, причал Олёкминск','баржа из Якутска вверх по Лене',6,10],
+ land:'Долина Лены, сельхозугодья и пойменные озёра.',
+ note:'Два пути: трасса и баржа по Лене.'},
+'Саскылах':{km:1550,ad:'ул. Полярная, 6',xy:[200,95],
+ r:['zimnik','Анабарский автозимник','Айхал → Саскылах, тундра и лёд Анабара'],
+ w:['river','р. Анабар, причал Саскылах','морская баржа через Анабарский залив',7,9],
+ land:'Тундра Анабара, термокарстовые озёра, близость моря Лаптевых.',
+ note:'Два пути: зимник по тундре и морская баржа в короткое окно июль–сентябрь.'},
+'Среднеколымск':{km:1450,ad:'ул. Колымская, 11',xy:[790,205],
+ r:['zimnik','Колымский автозимник','Зырянка → Среднеколымск, лёд Колымы'],
+ w:['river','р. Колыма, причал Среднеколымск','баржа по Колыме',6,9],
+ land:'Пойма Колымы, аласы и озёра, лесотундра.',
+ note:'Два пути: зимник и речная баржа.'},
+'Сунтар':{km:950,ad:'ул. Ленина, 40',xy:[205,390],
+ r:['auto','Трасса «Вилюй» А331','Якутск → Нюрба → Сунтар, асфальт, круглый год'],
+ w:['river','р. Вилюй, причал Сунтар','баржа по Лене и Вилюю',6,10],
+ land:'Долина Вилюя, пойменные луга и озёра.',
+ note:'Два пути: трасса и баржа по Вилюю.'},
+'Тикси':{km:1200,ad:'ул. Портовая, 1',xy:[430,80],
+ r:['zimnik','Приморский автозимник','Батагай → тундра → Тикси, только по мёрзлому грунту'],
+ w:['sea','Морской порт Тикси','море Лаптевых, морская баржа из Якутска через буру Дунай',7,9],
+ land:'Побережье моря Лаптевых, тундра и скалы. Речного причала нет — только морской.',
+ note:'Два пути: короткое морское окно июль–сентябрь и зимник по тундре.'},
+'Томтор':{km:950,ad:'ул. Оймяконская, 8',xy:[648,392],
+ r:['auto','Колымская трасса Р504','Якутск → Хандыга → Томтор, круглый год'],w:null,
+ land:'Оймяконское нагорье, наледи и озёра. Индигирка рядом, но причала нет.',
+ note:'Только наземный путь: нагорье и озёра, водного сообщения нет.'},
+'Усть-Нера':{km:1050,ad:'ул. Ленина, 22',xy:[730,352],
+ r:['auto','Колымская трасса Р504','Якутск → Хандыга → Усть-Нера, круглый год'],
+ w:['river','р. Индигирка, причал Усть-Нера','баржа с Колымы через Индигирку',6,9],
+ land:'Слияние Неры и Индигирки, горы и наледи.',
+ note:'Два пути: круглогодичная трасса и баржа по Индигирке.'},
+'Удачный':{km:1000,ad:'ул. Полярных дивизий, 5',xy:[60,250],
+ r:['auto','Автодорога Анабар–Удачный','через Айхал, асфальт и гравий, круглый год'],w:null,
+ land:'Карьер и тайга, вокруг озёра. Судоходных рек нет.',
+ note:'Только наземный путь — водного сообщения нет.'},
+'Черский':{km:1650,ad:'ул. Победы, 13',xy:[762,120],
+ r:['zimnik','Нижнеколымский автозимник','Зырянка → Черский, лёд Колымы и тундра'],
+ w:['river','р. Колыма, порт Черский','морская баржа через Колымский залив',6,9],
+ land:'Низовья Колымы, тундра и озёра, выход к морю.',
+ note:'Два пути: зимник и баржа с выходом в море.'},
+'Чокурдах':{km:1400,ad:'ул. Индигирская, 10',xy:[600,105],
+ r:['zimnik','Индигирский автозимник','Белая Гора → Чокурдах, лёд Индигирки'],
+ w:['river','р. Индигирка, причал Чокурдах','баржа из Белой Горы',6,9],
+ land:'Дельта Индигирки, тундра и озёра.',
+ note:'Два пути: зимник по руслу и баржа в навигацию.'},
+'Хонуу':{km:1150,ad:'ул. Момская, 4',xy:[672,282],
+ r:['zimnik','Момский автозимник','Усть-Нера → Хонуу, горная дорога по льду Момы'],w:null,
+ land:'Момская котловина, горные озёра и наледи. Река Мома несудоходна.',
+ note:'Только зимник, ноябрь–апрель. Летом посёлок недоступен: воды нет, лёд встал.'},
+'Депутатский':{km:1100,ad:'ул. Центральная, 7',xy:[528,238],
+ r:['zimnik','Янский автозимник','Батагай → Депутатский, тундра и лёд'],w:null,
+ land:'Горный посёлок у карьера, тундра и озёра. Причала нет.',
+ note:'Только зимник, ноябрь–апрель. Водного пути нет — озёра замкнуты.'}};
+const DIRLIST=Object.keys(DIRS);
+const HUB=[300,470];
+const DCOL=['#4cc3ff','#2ee6a8','#8f7bff','#ffb454','#ff6ec7','#6ea8ff','#c6f432','#ff8a5c'];
+const dirIdx=n=>{const i=DIRLIST.indexOf(n);return(i<0?0:i)%DCOL.length};
+const dirCol=n=>DCOL[dirIdx(n)];
+const inWin=(m,a,b)=>a<=b?(m>=a&&m<=b):(m>=a||m<=b);
+const winTxt=(a,b)=>a===b?MONS[a-1]:`${MONS[a-1]}–${MONS[b-1]}`;
+const roadWin=d=>d.r?(d.r[0]==='zimnik'?ZM:null):null;
+const waterWin=d=>d.w?[d.w[3],d.w[4]]:null;
+const seasonMonth=mode=>mode==='winter'?1:mode==='nav'?7:new Date().getMonth()+1;
+const roadOpen=(d,m)=>!!d.r&&(d.r[0]==='auto'||inWin(m,ZM[0],ZM[1]));
+const waterOpen=(d,m)=>!!d.w&&inWin(m,d.w[3],d.w[4]);
+const tipFull=t=>t==='зимник'?'зимник (наземный путь: автодорога или лёд)':'навигация (водный путь: река или море)';
+const tipShort=t=>t==='зимник'?'🛣 зимник (наземный)':'🚢 навигация (водный)';
+const roadIcon=d=>!d.r?'⛔':d.r[0]==='auto'?'🛣':'❄';
+const waterIcon=d=>!d.w?'⛔':d.w[0]==='sea'?'⚓':'🚢';
 
-// ===== Работа с сервером =====
-async function api(a, body){
- const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {};
- const r = await fetch(API+'?a='+encodeURIComponent(a), opt);
- return r.json();
-}
-async function zagruzit(){
- const data = await api('state');
- if(data.error){ $('reysy').innerHTML='<div class="er">'+e(data.error)+'</div>'; return; }
- risuyOchered(data.zayavki, data.reysy);
- risuyReysy(data.reysy, data.zayavki);
-}
+function nextWindow(dir,tip,base){
+ const d=DIRS[dir];let t=new Date(base||Date.now()+864e5);t.setHours(10,0,0,0);
+ const w=tip==='навигация'?waterWin(d):roadWin(d);
+ if(!w)return t;
+ for(let i=0;i<420;i++){if(inWin(t.getMonth()+1,w[0],w[1]))return t;t=new Date(t.getTime()+864e5);t.setHours(10,0,0,0)}
+ return t}
+function checkRoute(dir,tip,dateStr){
+ const d=DIRS[dir];if(!d)return{ok:false,why:'Неизвестное направление.'};
+ const t=pd(dateStr);if(isNaN(t)||t<=new Date())return{ok:false,why:'Нужна будущая дата отправления.'};
+ const m=t.getMonth()+1;
+ if(tip==='навигация'){
+  if(!d.w)return{ok:false,why:`В ${dir} нет водного пути: ${d.land} Груз водой сюда не дойдёт — выберите зимник.`};
+  if(!inWin(m,d.w[3],d.w[4]))return{ok:false,why:`Навигация в ${dir} закрыта: ${d.w[1]} работает ${winTxt(d.w[3],d.w[4])}. Выберите дату в этом окне.`,win:true};
+  return{ok:true,info:`${d.w[1]} · окно ${winTxt(d.w[3],d.w[4])}`};
+ }
+ if(!d.r)return{ok:false,why:`В ${dir} нет наземного пути — рейс невозможен.`};
+ if(d.r[0]==='zimnik'&&!inWin(m,ZM[0],ZM[1]))return{ok:false,why:`Ледовая переправа закрыта: ${d.r[1]} работает ${winTxt(ZM[0],ZM[1])}. Летом лёд встал — выберите зимнюю дату.`,win:true};
+ return{ok:true,info:d.r[0]==='auto'?`${d.r[1]} · круглый год`:`${d.r[1]} · окно ${winTxt(ZM[0],ZM[1])}`}}
 
-// ===== Очередь заявок на рассмотрении =====
-function risuyOchered(zayavki, reysy){
- const och = zayavki.filter(z=>z.status==='НА РАССМОТРЕНИИ');
- let html = '<div class="card"><h2>📋 Заявки на рассмотрении ('+och.length+')</h2>';
- if(!och.length) html += '<p class="m">Очереди нет.</p>';
- och.forEach(z=>{
-  const pod = reysy.filter(r=>r.napr===z.napr && new Date(String(r.data).replace(' ','T'))>new Date()
-    && Number(z.g)<=Number(r.lim_g)-Number(r.g) && Number(z.v)<=Number(r.lim_v)-Number(r.v))
-    .sort((a,b)=>new Date(a.data)-new Date(b.data));
-  let sel;
-  if(pod.length){
-   sel = '<select id="sel_'+z.nomer+'">' + pod.map(r=>
-     '<option value="'+r.id+'">'+dt(r.data)+' ('+e(r.tip)+') — своб. '+kg(r.lim_g-r.g)+' кг / '+m3(r.lim_v-r.v)+' м³</option>').join('') +
-     '</select> <button class="a" style="padding:6px 10px" onclick="naznachit(\''+z.nomer+'\')">Назначить рейс</button>';
-  } else { sel = '<span class="er" style="margin:0">Нет рейсов со свободным местом</span>'; }
-  const sost = safeSost(z.sost);
-  html += '<div class="row"><div><b>'+e(z.nomer)+'</b> · '+e(z.imya)+', '+e(z.kont)+'<br>'+
-   '<small>'+sost+'<br>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.napr)+'</small></div>'+
-   '<div>'+sel+' <button class="r" onclick="otklonit(\''+z.nomer+'\')">Отклонить</button></div></div>';
- });
- html += '</div>';
- $('ochered').innerHTML = html;
-}
+/* ================= состояние ================= */
+const S={token:LS.get('sp_dtok',''),demo:LS.get('sp_demo',false),offline:false,engine:'',path:'',reysy:[],zs:[],
+ sel:new Set(),q:'',qdir:'',busy:false,occ:new Set(),
+ mf:'all',mRoad:true,mWater:true,mLabels:true,mSeason:'now',mapSel:''};
+const nz=z=>({...z,id:N(z.id),g:N(z.g),v:N(z.v),tovary:N(z.tovary),dostavka:N(z.dostavka),itogo:N(z.itogo),reys_id:z.reys_id?N(z.reys_id):null});
+const nr=r=>({...r,id:N(r.id),g:N(r.g),v:N(r.v),lim_g:N(r.lim_g),lim_v:N(r.lim_v)});
+const future=r=>pd(r.data)>new Date();
+const reysOf=n=>S.reysy.filter(r=>r.napr===n&&future(r)).sort((a,b)=>pd(a.data)-pd(b.data));
+const pend=()=>S.zs.filter(z=>z.status==='НА РАССМОТРЕНИИ').sort((a,b)=>pd(a.created_at)-pd(b.created_at));
+const pred=(napr,g,v)=>{let b=null;for(const r of S.reysy){if(r.napr!==napr||!future(r))continue;if(r.lim_g-r.g<g||r.lim_v-r.v<v)continue;if(!b||pd(r.data)<pd(b.data))b=r}return b};
+const sostArr=z=>{try{const a=JSON.parse(z.sost);return Array.isArray(a)?a:[]}catch(e){return[]}};
+const stChip=s=>s==='ПОДТВЕРЖДЕНА'?'<span class="chip st-ok">ПОДТВЕРЖДЕНА</span>':s==='ОТКЛОНЕНА'?'<span class="chip st-no">ОТКЛОНЕНА</span>':s==='ОТМЕНЕНА'?'<span class="chip st-c">ОТМЕНЕНА</span>':'<span class="chip st-p">НА РАССМОТРЕНИИ</span>';
 
-// ===== Список рейсов =====
-function risuyReysy(reysy, zayavki){
- $('reysy').innerHTML = reysy.slice().sort((a,b)=> (a.napr>b.napr?1:-1) || (new Date(a.data)-new Date(b.data))).map(r=>{
-  const zs = zayavki.filter(z=>z.reys_id==r.id);
-  const rows = zs.map(z=>{
-   const knop = z.status==='ПОДТВЕРЖДЕНА' ? '<button class="r" onclick="otmena(\''+e(z.nomer)+'\')">Отменить</button>' : '';
-   return '<div class="row"><div><b>'+e(z.nomer)+'</b> · '+e(z.imya)+', '+e(z.kont)+'<br>'+
-    '<small>'+kg(z.g)+' кг · '+m3(z.v)+' м³ · '+rub(z.itogo)+' · '+e(z.status)+'<br>'+safeSost(z.sost)+'</small></div>'+
-    '<div>'+knop+'</div></div>';
-  }).join('');
-  const svG=Number(r.lim_g)-Number(r.g), svV=Number(r.lim_v)-Number(r.v);
-  return '<div class="card"><h2>'+e(r.napr)+' · '+dt(r.data)+' · '+e(r.tip)+'</h2>'+
-   'Занято: <b>'+kg(r.g)+' кг / '+m3(r.v)+' м³</b> из '+kg(r.lim_g)+' / '+m3(r.lim_v)+'<br>'+
-   'Осталось: <b>'+kg(svG)+' кг / '+m3(svV)+' м³</b>'+((svG<=0||svV<=0)?' — <b>рейс заполнен</b>':'')+'<br>'+
-   '<small>Задать занятость для демо:</small> <input id="zk'+r.id+'" type="number" step="0.1" style="width:90px" placeholder="кг"> '+
-   '<input id="zm'+r.id+'" type="number" step="0.01" style="width:90px" placeholder="м³"> '+
-   '<button onclick="ustZanyato('+r.id+')">Задать</button> <button class="r" onclick="udalitReys('+r.id+')">Удалить рейс</button>'+
-   (rows || '<p class="m">Заявок на рейсе нет</p>')+'</div>';
- }).join('');
-}
+/* ================= демо-БД (запасной режим) ================= */
+const Demo={key:'sp_demo_db',
+ seed(){const plan=[['Верхоянск',7,3900000,15850000],['Верхоянск',14,0,0],['Верхоянск',21,0,0],['Оймякон',7,0,0],['Оймякон',14,0,0],['Тикси',7,0,0],['Тикси',14,0,0],['Батагай',10,0,0],['Жиганск',12,0,0],['Мирный',9,0,0],['Нюрба',8,0,0],['Чокурдах',16,0,0],['Белая Гора',15,0,0],['Усть-Нера',11,0,0]];
+  return{reysy:plan.map((p,i)=>({id:i+1,napr:p[0],data:sqlDate(new Date(Date.now()+p[1]*864e5)),tip:'зимник',g:p[2],v:p[3],lim_g:4e6,lim_v:16e6})),zayavki:[],users:[],sessions:[]}},
+ load(){let d=LS.get(this.key,null);if(!d||!d.reysy){d=this.seed();LS.set(this.key,d)}return d},
+ save(d){LS.set(this.key,d)},
+ tok(){return[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('')},
+ sess(d,t){return d.sessions.find(s=>s.token===t)||null},
+ handle(a,b){const d=this.load(),me=this.sess(d,b.token||''),out=r=>{this.save(d);return r};
+  const Z=n=>d.zayavki.find(z=>z.nomer===n),R=i=>d.reysy.find(r=>r.id===i),D=()=>me&&me.role==='disp';
+  switch(a){
+  case 'state':return{engine:'demo',reysy:d.reysy,zayavki:me&&me.role==='disp'?d.zayavki:[]};
+  case 'info':return{engine:'demo',php:'—',version:'демо-БД браузера',path:'localStorage · этот браузер'};
+  case 'disp_login':{if(String(b.login||'').trim()!=='dispetcher'||b.pass!=='disp2024')return{error:'Неверный логин или пароль.'};
+   const t=this.tok();d.sessions.push({token:t,email:'__disp__',role:'disp'});return out({ok:1,token:t})}
+  case 'logout':d.sessions=d.sessions.filter(s=>s.token!==b.token);return out({ok:1});
+  case 'me':return me&&me.role==='disp'?{ok:1,user:{email:'__disp__',name:'Диспетчер',role:'disp'}}:{error:'Сессия не найдена.'};
+  case 'naznachit':{if(!D())return{error:'Требуется вход диспетчера.'};const z=Z(b.nomer),r=R(N(b.reys_id));
+   if(!z||z.status!=='НА РАССМОТРЕНИИ')return{error:'Заявка уже обработана.'};
+   if(!r||r.napr!==z.napr)return{error:'Рейс не подходит по направлению.'};
+   if(pd(r.data)<=new Date)return{error:'Рейс уже ушёл.'};
+   if(z.g>r.lim_g-r.g||z.v>r.lim_v-r.v)return{error:'На рейсе не хватило места — его заняли. Выберите другой рейс.'};
+   r.g+=z.g;r.v+=z.v;z.status='ПОДТВЕРЖДЕНА';z.reys_id=r.id;return out({ok:1})}
+  case 'otklonit':{if(!D())return{error:'Требуется вход диспетчера.'};const z=Z(b.nomer);if(z&&z.status==='НА РАССМОТРЕНИИ')z.status='ОТКЛОНЕНА';return out({ok:1})}
+  case 'otmena':{if(!D())return{error:'Требуется вход диспетчера.'};const z=Z(b.nomer);
+   if(!z||z.status!=='ПОДТВЕРЖДЕНА')return{ok:1,note:'Отменять нечего.'};
+   const r=R(z.reys_id);if(r){r.g=Math.max(0,r.g-z.g);r.v=Math.max(0,r.v-z.v)}
+   z.status='ОТМЕНЕНА';z.reys_id=null;return out({ok:1})}
+  case 'udalit_zayavku':{if(!D())return{error:'Требуется вход диспетчера.'};const z=Z(b.nomer);
+   if(!z)return{error:'Заявка не найдена.'};
+   if(!['ОТКЛОНЕНА','ОТМЕНЕНА'].includes(z.status))return{error:'Удалять можно только отклонённые или отменённые заявки.'};
+   d.zayavki=d.zayavki.filter(x=>x.nomer!==b.nomer);return out({ok:1})}
+  case 'sozdat_reys':{if(!D())return{error:'Требуется вход диспетчера.'};
+   if(!DIRS[b.napr])return{error:'Неизвестное направление.'};const ts=pd(b.data);
+   if(isNaN(ts)||ts<=new Date)return{error:'Нужна будущая дата отправления.'};
+   if(!['зимник','навигация'].includes(b.tip))return{error:'Тип рейса: зимник или навигация.'};
+   if(N(b.lim_g)<=0||N(b.lim_v)<=0)return{error:'Лимиты веса и объёма должны быть положительными.'};
+   const id=Math.max(0,...d.reysy.map(r=>r.id))+1;
+   d.reysy.push({id,napr:b.napr,data:sqlDate(ts),tip:b.tip,g:0,v:0,lim_g:N(b.lim_g),lim_v:N(b.lim_v)});return out({ok:1,id})}
+  case 'udalit_reys':{if(!D())return{error:'Требуется вход диспетчера.'};
+   if(d.zayavki.some(z=>z.reys_id===N(b.id)&&z.status==='ПОДТВЕРЖДЕНА'))return{error:'Нельзя удалить рейс с подтверждёнными заявками.'};
+   d.reysy=d.reysy.filter(r=>r.id!==N(b.id));return out({ok:1})}
+  case 'ust_zanyato':{if(!D())return{error:'Требуется вход диспетчера.'};const r=R(N(b.id));if(!r)return{error:'Рейс не найден.'};
+   r.g=Math.max(0,Math.min(N(b.g),r.lim_g));r.v=Math.max(0,Math.min(N(b.v),r.lim_v));return out({ok:1})}
+  case 'sbros':{if(!D())return{error:'Требуется вход диспетчера.'};d.reysy=this.seed().reysy;d.zayavki=[];return out({ok:1})}
+  default:return{error:'Неизвестная команда: '+a}}}};
 
-function safeSost(s){ try{ const a=JSON.parse(s); return Array.isArray(a)?a.map(e).join('; '):e(s); }catch(x){ return e(s); } }
+async function api(a,b={}){const body={...b};if(S.token&&!('token'in body))body.token=S.token;
+ if(S.demo){await new Promise(r=>setTimeout(r,80));const r=Demo.handle(a,body);if(r.error==='Требуется вход диспетчера.')forceGate();return r}
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
+  const res=await fetch('api.php?a='+encodeURIComponent(a),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+  clearTimeout(to);const j=await res.json();setOffline(false);
+  if(j.error==='Требуется вход диспетчера.')forceGate();
+  return j}catch(e){setOffline(true);return{error:'Нет связи с сервером. Проверьте модули Open Server.'}}}
+function setOffline(v){S.offline=v;$('#gOff').hidden=!v||S.demo;renderConn()}
 
-// ===== Действия =====
-async function naznachit(nomer){
- const rv = +$('sel_'+nomer).value;
- const res = await api('naznachit', {nomer, reys_id: rv});
- if(res.error) alert(res.error);
- zagruzit();
-}
-async function otklonit(nomer){ await api('otklonit', {nomer}); zagruzit(); }
-async function otmena(nomer){ await api('otmena', {nomer}); zagruzit(); }
-async function udalitReys(id){
- if(!confirm('Удалить рейс?')) return;
- const res = await api('udalit_reys', {id});
- if(res.error) alert(res.error);
- zagruzit();
-}
-async function ustZanyato(id){
- const g = Math.round(+$('zk'+id).value * 1000);
- const v = Math.round(+$('zm'+id).value * 1e6);
- if(!(g>=0) || !(v>=0)){ alert('Введите неотрицательные числа.'); return; }
- await api('ust_zanyato', {id, g, v});
- zagruzit();
-}
-async function sozdatReys(){
- const res = await api('sozdat_reys', {napr:$('nrN').value, data:$('nrD').value, tip:$('nrT').value, lim_g:+$('nrKg').value*1000, lim_v:+$('nrM3').value*1e6});
- $('nrMsg').innerHTML = res.error ? '<div class="er">'+e(res.error)+'</div>' : '<div class="ok">Рейс создан.</div>';
- if(!res.error) zagruzit();
-}
-async function sbrosDemo(){
- if(!confirm('Сбросить все данные к демо-состоянию?')) return;
- await api('sbros'); zagruzit();
-}
+/* ================= UI-примитивы ================= */
+function toast(kind,text){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+kind;
+ el.innerHTML=`<span>${kind==='ok'?'✅':kind==='err'?'⛔':kind==='warn'?'⚠️':'ℹ️'}</span><div class="tx">${esc(text)}</div>`;
+ box.appendChild(el);setTimeout(()=>{el.classList.add('bye');setTimeout(()=>el.remove(),350)},4800);
+ while(box.children.length>6)box.firstChild.remove()}
+let modalOn=false,asgNomer=null,passDir=null;
+function openModal(h,wide){$('#mCard').className='dialog'+(wide?' wide':'');
+ $('#mCard').innerHTML='<button class="btn btn-g ibtn mx" data-act="mclose" aria-label="Закрыть">✕</button>'+h;$('#modal').hidden=false;modalOn=true}
+function closeModal(){$('#modal').hidden=true;modalOn=false;asgNomer=null;passDir=null}
+let drawerNomer=null;
+function openDrawer(h,n){$('#dBody').innerHTML='<button class="btn btn-g ibtn" data-act="dclose" style="float:right" aria-label="Закрыть">✕</button>'+h;$('#drawer').hidden=false;drawerNomer=n||null}
+function closeDrawer(){$('#drawer').hidden=true;drawerNomer=null}
+function confirmBox(title,text,ok='Подтвердить',danger=true){return new Promise(res=>{
+ openModal(`<h3>${esc(title)}</h3><p class="msub">${esc(text)}</p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="cfNo">Отмена</button><button class="btn ${danger?'btn-d':'btn-p'}" id="cfYes">${esc(ok)}</button></div>`);
+ $('#cfNo').onclick=()=>{closeModal();res(false)};$('#cfYes').onclick=()=>{closeModal();res(true)}})}
+function renderConn(){const d=$('#connDot'),t=$('#connTxt');d.className='dot';
+ if(S.demo){d.classList.add('demo');t.textContent='Демо · браузер'}
+ else if(S.offline){d.classList.add('off');t.textContent='нет связи'}
+ else if(S.engine==='mysql'){d.classList.add('ok');t.textContent=`MySQL · ${S.reysy.length} рейсов`}
+ else if(S.engine==='file'){d.classList.add('file');t.textContent='Сервер · файловая БД'}
+ else t.textContent='подключение…'}
+function connPop(){const o=$('#connPopEl');if(o){o.remove();return}
+ const p=document.createElement('div');p.className='pop';p.id='connPopEl';
+ p.innerHTML=`<div class="row"><b>Режим:</b> ${S.demo?'демо-БД браузера':S.engine==='mysql'?'MySQL 8 / InnoDB':S.engine==='file'?'JSON + flock':'—'}</div>
+ <div class="row"><b>Данные:</b> ${esc(S.path||'—')}</div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-s" data-act="recon">Переподключиться</button>
+ ${S.demo?'<button class="btn btn-s" data-act="exitdemo">К серверу</button>':'<button class="btn btn-s" data-act="demo">Демо-режим</button>'}</div>`;
+ $('#connBtn').appendChild(p)}
+function tween(el,to){const from=el._v??to;el._v=to;if(from===to){el.textContent=to.toLocaleString('ru-RU');return}
+ cancelAnimationFrame(el._tw);const t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/400),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('ru-RU');if(k<1)el._tw=requestAnimationFrame(step)};el._tw=requestAnimationFrame(step)}
 
-// ===== Старт =====
-if(sessionStorage.getItem('disp_ok')==='1') pokazatPanel();
+/* ================= карта сети ================= */
+function wavePath(x1,y1,x2,y2,amp,seg){
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ let d=`M${x1},${y1}`;
+ for(let i=1;i<=seg;i++){const t=i/seg,off=i===seg?0:Math.sin(t*Math.PI*4)*amp;
+  d+=` L${(x1+dx*t+nx*off).toFixed(1)},${(y1+dy*t+ny*off).toFixed(1)}`}
+ return d}
+function nodeMatch(name){
+ const d=DIRS[name],m=seasonMonth(S.mSeason),rs=reysOf(name);
+ const ro=roadOpen(d,m),wo=waterOpen(d,m);
+ switch(S.mf){
+  case 'has':return rs.length>0;
+  case 'noreys':return rs.length===0;
+  case 'road':return !!d.r;
+  case 'water':return !!d.w;
+  case 'two':return !!d.r&&!!d.w;
+  case 'block':return !ro&&!wo;
+  default:return true}}
+function renderMap(){
+ const m=seasonMonth(S.mSeason);let routes='',nodes='',nHas=0,nFree=0,nBlock=0;
+ for(const name of DIRLIST){const d=DIRS[name],[x,y]=d.xy,rs=reysOf(name);
+  const ro=roadOpen(d,m),wo=waterOpen(d,m),any=ro||wo;
+  const cls=rs.length?'has':any?'free':'block';
+  if(cls==='has')nHas++;else if(cls==='free')nFree++;else nBlock++;
+  const hot=S.mapSel===name?' hot':'';
+  if(S.mRoad&&d.r)routes+=`<path class="rt road${ro?'':' closed'}${hot}" d="M${HUB[0]},${HUB[1]} Q${(HUB[0]+x)/2+22},${(HUB[1]+y)/2-26} ${x},${y}"/>`;
+  if(S.mWater&&d.w)routes+=`<path class="rt water${wo?'':' closed'}${hot}" d="${wavePath(HUB[0],HUB[1],x,y,7,18)}"/>`;
+  const stat=rs.length?`${rs.length} ${ruP(rs.length,['рейс','рейса','рейсов'])}`:(any?'нет рейсов':'закрыт сезон');
+  const icons=`${roadIcon(d)}${waterIcon(d)}`;
+  const dim=nodeMatch(name)?'':' dim';
+  nodes+=`<g class="node ${cls}${S.mapSel===name?' sel':''}${dim}" data-act="passport" data-n="${esc(name)}" transform="translate(${x},${y})">
+   <circle class="nc" r="${rs.length?7:5.5}"/>
+   ${S.mLabels?`<text y="18" text-anchor="middle">${esc(name)}</text><text class="ns" y="30" text-anchor="middle">${esc(stat)} ${icons}</text>`:''}
+  </g>`}
+ $('#mapBox').innerHTML=`<svg viewBox="0 0 900 566" role="img" aria-label="Карта сети направлений">
+ <defs><linearGradient id="oc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2c4a"/><stop offset="1" stop-color="#081527"/></linearGradient></defs>
+ <rect width="900" height="66" fill="url(#oc)"/>
+ <path d="M0,66 Q120,58 240,66 T480,66 T720,66 T900,66" stroke="rgba(120,200,255,.35)" fill="none"/>
+ <path d="M0,48 Q150,42 300,48 T600,48 T900,48" stroke="rgba(120,200,255,.15)" fill="none"/>
+ <text x="450" y="28" text-anchor="middle" fill="#5f87b5" font-size="12" letter-spacing="4">СЕВЕРНЫЙ ЛЕДОВИТЫЙ ОКЕАН</text>
+ <path d="M140,566 C180,505 255,505 300,470 C345,432 362,380 380,330 C400,275 420,200 438,120 L442,66" stroke="#16324f" stroke-width="11" fill="none" stroke-linecap="round" opacity=".8"/>
+ <path d="M140,566 C180,505 255,505 300,470 C345,432 362,380 380,330 C400,275 420,200 438,120 L442,66" stroke="#2a5f8f" stroke-width="3" fill="none" stroke-dasharray="1 10" stroke-linecap="round"/>
+ <text x="352" y="352" fill="#3f6a99" font-size="11" transform="rotate(-64 352 352)" letter-spacing="3">р. ЛЕНА</text>
+ ${routes}${nodes}
+ <g transform="translate(${HUB[0]},${HUB[1]})"><circle class="hubp" r="10" fill="none" stroke="#2ee6a8" stroke-width="2"/><circle r="8" fill="#2ee6a8" stroke="#04121a" stroke-width="2.5"/><text y="26" text-anchor="middle" fill="#e9f0ff" font-size="13" font-weight="800">Якутск ⛟</text></g>
+ <text x="864" y="548" text-anchor="end" fill="#3f5a80" font-size="10">схема · не в масштабе</text>
+ <g transform="translate(852,102)"><path d="M0,14 L0,-12 M0,-12 l-5,7 M0,-12 l5,7" stroke="#5f87b5" stroke-width="1.6" fill="none"/><text y="30" text-anchor="middle" fill="#5f87b5" font-size="10">С</text></g></svg>`;
+ $('#mapStat').innerHTML=`<span>Сезон: <b>${S.mSeason==='now'?MONN[new Date().getMonth()]:S.mSeason==='winter'?'январь':'июль'}</b></span>
+ <span>с рейсами: <b>${nHas}</b></span><span>путь открыт, рейсов нет: <b style="color:var(--cyn)">${nFree}</b></span>
+ <span>недоступны: <b style="color:#ff8b96">${nBlock}</b></span>
+ <span>🛣 наземный · ❄ только зимник · 🚢 река · ⚓ море · ⛔ пути нет</span>`;
+ $$('#mapFilter .mchip').forEach(b=>b.classList.toggle('on',b.dataset.f===S.mf))}
+
+/* ================= паспорт направления ================= */
+function wayCards(name){
+ const d=DIRS[name],m=seasonMonth(S.mSeason);
+ const ro=roadOpen(d,m),wo=waterOpen(d,m);
+ let roadCard,waterCard;
+ if(!d.r)roadCard=`<div class="way none"><div class="wh">🛣 Наземный путь<span class="wb n">НЕТ</span></div><small>Автодороги и зимника нет.</small></div>`;
+ else{const w=roadWin(d);
+  roadCard=`<div class="way ${ro?'ok':'shut'}"><div class="wh">${d.r[0]==='auto'?'🛣':'❄'} Наземный путь<span class="wb ${ro?'y':'s'}">${ro?'ОТКРЫТ':'ЗАКРЫТ'}</span></div>
+  <b>${esc(d.r[1])}</b><small>${esc(d.r[2])}</small>
+  <small style="margin-top:5px;color:var(--mut)">Сезон: <b>${w?winTxt(w[0],w[1]):'круглый год'}</b> · тип рейса «зимник»</small>
+  ${!ro?`<small style="color:var(--amb);margin-top:4px">Лёд встал — ближайшее окно с ${MONN[ZM[0]-1]}</small>`:''}</div>`}
+ if(!d.w)waterCard=`<div class="way none"><div class="wh">🚢 Водный путь<span class="wb n">НЕТ</span></div>
+  <b>Причала и судоходной реки нет</b><small>${esc(d.land)}</small>
+  <small style="margin-top:5px;color:#ff8b96">Рейс типа «навигация» сюда создать нельзя.</small></div>`;
+ else waterCard=`<div class="way ${wo?'ok':'shut'}"><div class="wh">${d.w[0]==='sea'?'⚓':'🚢'} Водный путь<span class="wb ${wo?'y':'s'}">${wo?'ОТКРЫТ':'ЗАКРЫТ'}</span></div>
+  <b>${esc(d.w[1])}</b><small>${esc(d.w[2])}</small>
+  <small style="margin-top:5px;color:var(--mut)">Окно: <b>${winTxt(d.w[3],d.w[4])}</b> · тип рейса «навигация»</small>
+  ${!wo?`<small style="color:var(--amb);margin-top:4px">Межень — ближайшее окно с ${MONN[d.w[3]-1]}</small>`:''}</div>`;
+ return `<div class="ways">${roadCard}${waterCard}</div>`}
+function passport(name){
+ const d=DIRS[name];if(!d)return;
+ passDir=name;S.mapSel=name;renderMap();
+ const rs=reysOf(name),q=pend().filter(z=>z.napr===name).length;
+ const defTip=d.r?'зимник':(d.w?'навигация':'зимник');
+ const nd=nextWindow(name,defTip);
+ openModal(`<h3>${esc(name)} <span class="tag">${d.km.toLocaleString('ru-RU')} км от Якутска</span>
+  <span class="tag ${rs.length?'g':'v'}">${rs.length?rs.length+' '+ruP(rs.length,['рейс','рейса','рейсов']):'рейсов нет'}</span></h3>
+ <p class="msub">📍 Пункт выдачи: ${esc(name)}, ${esc(d.ad)}<br>${esc(d.land)}</p>
+ ${wayCards(name)}
+ <div class="warn info">💡 ${esc(d.note)}</div>
+ ${q?`<div class="warn amb">📥 В очереди по направлению ${q} ${ruP(q,['заявка','заявки','заявок'])} — им нужен рейс.<button class="btn btn-s" style="margin-left:auto" data-act="pqueue" data-n="${esc(name)}">Показать в очереди</button></div>`:''}
+ <h4>Рейсы направления</h4>
+ <div class="plist">${rs.length?rs.map(r=>{const c=checkRoute(name,r.tip,r.data);
+  return `<div class="pitem"><span class="mono" style="color:var(--cyn)">#${r.id}</span>
+  <span class="sp"><b style="color:var(--ink)">${fmtDate(r.data)}</b><br>${esc(tipShort(r.tip))} · прибытие ${plus3(r.data)}</span>
+  <span class="mono">${kg(r.lim_g-r.g)} кг / ${m3(r.lim_v-r.v)} м³ своб.</span>
+  ${c.ok?'':'<span class="wb s">ВНЕ СЕЗОНА</span>'}
+  <button class="btn btn-s btn-d" data-act="delreys" data-id="${r.id}">Удалить</button></div>`}).join('')
+  :'<div class="empty" style="padding:18px">Рейсов пока нет — создайте первый ниже.</div>'}</div>
+ <h4>Создать рейс в ${esc(name)}</h4>
+ <div class="pedit">
+  <div class="tiprow" id="pTips"></div>
+  <div class="cform">
+   <div class="frow"><label class="f" for="pDate">Дата выезда</label><input type="datetime-local" id="pDate" data-in="pdate" value="${locDate(nd)}"></div>
+   <div class="frow" style="display:flex;align-items:flex-end"><button class="btn btn-s" style="width:100%" data-act="pwin">📅 Ближайшее окно</button></div>
+   <div class="frow"><label class="f" for="pKg">Лимит веса, кг</label><input type="text" id="pKg" inputmode="decimal" value="4000"></div>
+   <div class="frow"><label class="f" for="pV">Лимит объёма, м³</label><input type="text" id="pV" inputmode="decimal" value="16"></div>
+  </div>
+  <div id="pMsg"></div>
+  <button class="btn btn-p" id="pGo" data-act="pcreate" style="width:100%;padding:12px">Создать рейс</button>
+ </div>`,true);
+ S.pTip=defTip;renderPTips();validateP()}
+function renderPTips(){
+ const box=$('#pTips');if(!box||!passDir)return;const d=DIRS[passDir];
+ const opts=[
+  {t:'зимник',ok:!!d.r,title:'зимник',sub:d.r?(d.r[0]==='auto'?'наземный путь · автодорога, круглый год':'наземный путь · автозимник по льду, ноя–апр'):'наземного пути нет'},
+  {t:'навигация',ok:!!d.w,title:'навигация',sub:d.w?`водный путь · ${d.w[0]==='sea'?'морской порт':'речной причал'}, ${winTxt(d.w[3],d.w[4])}`:'водного пути нет — озёра несудоходны'}];
+ box.innerHTML=opts.map(o=>`<label class="tipopt ${S.pTip===o.t?'on':''} ${o.ok?'':'off'}">
+  <input type="radio" name="pTip" value="${o.t}" data-in="ptip" ${S.pTip===o.t?'checked':''} ${o.ok?'':'disabled'}>
+  <span><b>${o.t==='зимник'?'🛣':'🚢'} ${o.title}</b><small>${esc(o.sub)}</small></span></label>`).join('')}
+function validateP(){
+ if(!passDir)return;const msg=$('#pMsg'),go=$('#pGo');if(!msg||!go)return;
+ const c=checkRoute(passDir,S.pTip,$('#pDate').value);
+ const k=num($('#pKg').value,0),v=num($('#pV').value,0);
+ let err=c.ok?'':c.why;
+ if(!err&&(k<=0||v<=0))err='Лимиты веса и объёма должны быть положительными.';
+ msg.innerHTML=err?`<div class="warn bad">⛔ ${esc(err)}</div>`:`<div class="warn good">✅ ${esc(c.info)} · прибытие ${plus3($('#pDate').value.replace('T',' '))}</div>`;
+ go.disabled=!!err}
+async function pCreate(){
+ if(!passDir)return;const go=$('#pGo');go.disabled=true;go.innerHTML='<span class="spin"></span> Создаём…';
+ const r=await api('sozdat_reys',{napr:passDir,data:$('#pDate').value,tip:S.pTip,
+  lim_g:Math.round(num($('#pKg').value,0)*1000),lim_v:Math.round(num($('#pV').value,0)*1e6)});
+ go.innerHTML='Создать рейс';
+ if(r.error){go.disabled=false;$('#pMsg').innerHTML=`<div class="warn bad">⛔ ${esc(r.error)}</div>`;return}
+ const nm=passDir;toast('ok',`Рейс создан: ${nm} · ${tipShort(S.pTip)}`);
+ await refresh();passport(nm);
+ const card=$('#rc'+r.id);if(card)card.classList.add('flash')}
+
+/* ================= форма создания ================= */
+function renderRNapr(){
+ const m=seasonMonth('now');
+ const names=DIRLIST.slice().sort((a,b)=>a.localeCompare(b,'ru'));
+ const cur=$('#rNapr').value||'Верхоянск';
+ const opt=n=>{const d=DIRS[n],cnt=reysOf(n).length;
+  const mark=(roadOpen(d,m)||waterOpen(d,m))?'':' ⛔';
+  return `<option value="${esc(n)}"${n===cur?' selected':''}>${esc(n)} — ${cnt?cnt+' рейс.':'нет рейсов'} · ${roadIcon(d)}${waterIcon(d)}${mark}</option>`};
+ $('#rNapr').innerHTML='<optgroup label="Два пути (дорога + вода)">'+names.filter(n=>DIRS[n].r&&DIRS[n].w).map(opt).join('')+'</optgroup>'
+ +'<optgroup label="Только наземный путь">'+names.filter(n=>DIRS[n].r&&!DIRS[n].w).map(opt).join('')+'</optgroup>';
+ if(!$('#rNapr').value)$('#rNapr').value='Верхоянск';
+ renderRInfra()}
+function renderRInfra(){
+ const n=$('#rNapr').value,d=DIRS[n];if(!d)return;
+ const m=new Date().getMonth()+1,ro=roadOpen(d,m),wo=waterOpen(d,m);
+ $('#rInfra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px">
+  <span class="tag ${d.r?(ro?'g':'a'):''}">${roadIcon(d)} ${d.r?(d.r[0]==='auto'?'автодорога · круглый год':'зимник · '+winTxt(ZM[0],ZM[1])):'наземного пути нет'}</span>
+  <span class="tag ${d.w?(wo?'g':'a'):''}">${waterIcon(d)} ${d.w?(d.w[0]==='sea'?'морской порт':'река')+' · '+winTxt(d.w[3],d.w[4]):'водного пути нет'}</span>
+  <button class="btn btn-s btn-g" data-act="passport" data-n="${esc(n)}">Паспорт направления →</button></div>`;
+ validateR()}
+function validateR(){
+ const n=$('#rNapr').value,tip=$('#rTip').value,dt=$('#rData').value;
+ const c=checkRoute(n,tip,dt),box=$('#rSeason'),go=$('#rGo');
+ const k=num($('#rKg').value,0),v=num($('#rV').value,0);
+ let err=c.ok?'':c.why;
+ if(!err&&(k<=0||v<=0))err='Лимиты веса и объёма должны быть положительными.';
+ box.innerHTML=err?`<div class="warn ${c.win===false?'bad':'amb'}">${c.ok?'⚠️':'⛔'} ${esc(err)}</div>`
+  :`<div class="warn good">✅ ${esc(c.info)} · прибытие ${plus3(dt.replace('T',' '))}</div>`;
+ go.disabled=!!err}
+async function createReys(){
+ const err=$('#rErr');err.textContent='';
+ const n=$('#rNapr').value,tip=$('#rTip').value,dt=$('#rData').value;
+ const c=checkRoute(n,tip,dt);if(!c.ok){err.textContent=c.why;return}
+ const k=num($('#rKg').value,0),v=num($('#rV').value,0);
+ if(k<=0||v<=0){err.textContent='Лимиты веса и объёма должны быть положительными.';return}
+ const r=await api('sozdat_reys',{napr:n,data:dt,tip,lim_g:Math.round(k*1000),lim_v:Math.round(v*1e6)});
+ if(r.error){err.textContent=r.error;return}
+ toast('ok',`Рейс создан: ${n} · ${fmtShort(dt.replace('T',' '))} · ${tipShort(tip)}`);
+ S.mapSel=n;await refresh();
+ const card=$('#rc'+r.id);if(card){card.classList.add('flash');card.scrollIntoView({behavior:'smooth',block:'center'})}}
+
+/* ================= рендеры кабинета ================= */
+function renderKPI(){const fr=S.reysy.filter(future);
+ tween($('#kQueue'),pend().length);tween($('#kOk'),S.zs.filter(z=>z.status==='ПОДТВЕРЖДЕНА').length);
+ tween($('#kReys'),fr.length);tween($('#kFree'),Math.round(fr.reduce((s,r)=>s+(r.lim_g-r.g),0)/1000))}
+function renderChart(){const fr=S.reysy.filter(future).sort((a,b)=>pd(a.data)-pd(b.data)),dirs=[...new Set(fr.map(r=>r.napr))];
+ $('#fleetLegend').innerHTML=dirs.map(n=>`<span class="lg"><i style="background:${dirCol(n)}"></i>${esc(n)}</span>`).join('')
+ +'<span class="lg"><i style="background:#4cc3ff"></i>вес — сплошная</span><span class="lg"><i style="background:repeating-linear-gradient(45deg,#4cc3ff 0 2px,transparent 2px 5px);border:1px solid #4cc3ff"></i>объём — штрих</span>';
+ if(!fr.length){$('#fleetChart').innerHTML='<div class="empty"><span class="e">🛫</span>Рейсов пока нет — создайте первый на карте.</div>';return}
+ const rowH=54,LX=176,BW=400,H=fr.length*rowH+16;let defs='',rows='';
+ DCOL.forEach((c,i)=>{defs+=`<pattern id="hp${i}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(255,255,255,.03)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${c}" stroke-width="2.4"/></pattern>`});
+ fr.forEach((r,i)=>{const y=i*rowH+10,c=dirCol(r.napr),ci=dirIdx(r.napr),pg=Math.min(1,r.g/r.lim_g),pv=Math.min(1,r.v/r.lim_v);
+  const ok=checkRoute(r.napr,r.tip,r.data).ok;
+  rows+=`<g><title>${esc(r.napr)} · ${fmtDate(r.data)}\n${tipFull(r.tip)}\nВес: ${kg(r.g)} / ${kg(r.lim_g)} кг\nОбъём: ${m3(r.v)} / ${m3(r.lim_v)} м³</title>
+  <text x="0" y="${y+13}" fill="#e9f0ff" font-size="12.5" font-weight="700">${esc(r.napr)}${ok?'':' ⚠'}</text>
+  <text x="0" y="${y+29}" fill="#67799c" font-size="10.5">${fmtShort(r.data)} · ${r.tip==='зимник'?'🛣 наземный':'🚢 водный'}</text>
+  <rect x="${LX}" y="${y+4}" width="${BW}" height="11" rx="5" fill="rgba(255,255,255,.06)"/>
+  <rect x="${LX}" y="${y+4}" width="${Math.max(2,BW*pg)}" height="11" rx="5" fill="${c}"/>
+  <rect x="${LX}" y="${y+21}" width="${BW}" height="11" rx="5" fill="rgba(255,255,255,.06)"/>
+  <rect x="${LX}" y="${y+21}" width="${Math.max(2,BW*pv)}" height="11" rx="5" fill="url(#hp${ci})" stroke="${c}" stroke-width=".6"/>
+  <text x="${LX+BW+12}" y="${y+14}" fill="${c}" font-size="11.5" font-family="Consolas,monospace" font-weight="700">${Math.round(pg*100)}%</text>
+  <text x="${LX+BW+12}" y="${y+31}" fill="${c}" font-size="11.5" font-family="Consolas,monospace" font-weight="700">${Math.round(pv*100)}%</text>
+  <text x="${LX+BW+58}" y="${y+14}" fill="#9db0d0" font-size="10.5" font-family="Consolas,monospace">${kg(r.g)} кг</text>
+  <text x="${LX+BW+58}" y="${y+31}" fill="#9db0d0" font-size="10.5" font-family="Consolas,monospace">${m3(r.v)} м³</text></g>`});
+ $('#fleetChart').innerHTML=`<svg viewBox="0 0 720 ${H}" role="img" aria-label="Диаграмма загрузки флота"><defs>${defs}</defs>${rows}</svg>`}
+function renderQDir(){const dirs=[...new Set(pend().map(z=>z.napr))].sort((a,b)=>a.localeCompare(b,'ru'));
+ if(!dirs.includes(S.qdir))S.qdir='';
+ $('#qDir').innerHTML='<option value="">все направления</option>'+dirs.map(n=>`<option${n===S.qdir?' selected':''}>${esc(n)}</option>`).join('');
+ $('#qDir').value=S.qdir}
+function qList(){let l=pend();if(S.qdir)l=l.filter(z=>z.napr===S.qdir);
+ const q=S.q.trim().toLowerCase();
+ if(q)l=l.filter(z=>(z.nomer+' '+z.imya+' '+z.kont+' '+z.napr+' '+z.sost).toLowerCase().includes(q));return l}
+function renderQueue(){const list=qList();$('#queueCount').textContent=pend().length;
+ const ids=new Set(pend().map(z=>z.nomer));S.sel.forEach(n=>{if(!ids.has(n))S.sel.delete(n)});
+ $('#qSelCnt').textContent=S.sel.size+' выбрано';
+ $('#bulkAsg').disabled=$('#bulkRej').disabled=$('#bulkClr').disabled=!S.sel.size||S.busy;
+ const all=$('#selAll'),vis=list.length>0&&list.every(z=>S.sel.has(z.nomer));
+ all.checked=vis;all.indeterminate=!vis&&list.some(z=>S.sel.has(z.nomer));
+ $('#queueList').innerHTML=list.length?list.map(z=>{const sa=sostArr(z),c=dirCol(z.napr),nr_=reysOf(z.napr).length;
+  return `<div class="qrow${S.sel.has(z.nomer)?' sel':''}" data-act="open" data-n="${esc(z.nomer)}">
+  <label class="qchk"><input type="checkbox" data-in="sel" data-n="${esc(z.nomer)}"${S.sel.has(z.nomer)?' checked':''} aria-label="Выбрать ${esc(z.nomer)}"></label>
+  <div><span class="qn">${esc(z.nomer)}</span> <span class="tag" style="color:${c};border-color:${c}44;background:${c}14">${esc(z.napr)}</span>
+   ${nr_?'':`<span class="tag a">рейсов нет</span>`}
+   <div class="qi"><b>${esc(z.imya)}</b> · ${esc(z.kont)} · ${fmtShort(z.created_at)}<br>${esc(sa[0]||'')}${sa.length>1?` <span style="color:var(--dim)">…ещё ${sa.length-1}</span>`:''}</div></div>
+  <div class="qs"><b>${money(z.itogo)}</b>${kg(z.g)} кг · ${m3(z.v)} м³</div>
+  <div class="qacts"><button class="btn btn-s btn-p" data-act="assign" data-n="${esc(z.nomer)}">Назначить…</button>
+  <button class="btn btn-s btn-d" data-act="reject" data-n="${esc(z.nomer)}">Отклонить</button></div></div>`}).join('')
+ :`<div class="empty"><span class="e">📭</span>${pend().length?'Ничего не найдено — измените поиск или фильтр.':'Очередь пуста. Новые заявки с витрины появятся здесь автоматически.'}</div>`}
+function renderReys(){const fr=S.reysy.filter(future).sort((a,b)=>pd(a.data)-pd(b.data)||a.napr.localeCompare(b.napr,'ru'));
+ $('#reysGrid').innerHTML=fr.length?fr.map(r=>{const c=dirCol(r.napr),d=DIRS[r.napr]||{},zs=S.zs.filter(z=>z.reys_id===r.id&&z.status==='ПОДТВЕРЖДЕНА'),op=S.occ.has(r.id);
+  const chk=checkRoute(r.napr,r.tip,r.data);
+  const way=r.tip==='зимник'?(d.r?d.r[1]:'—'):(d.w?d.w[1]:'—');
+  const via=r.tip==='зимник'?(d.r?d.r[2]:''):(d.w?d.w[2]:'');
+  return `<div class="card rcard" id="rc${r.id}">
+  <div class="rhead"><span class="rdot" style="background:${c}"></span><b>${esc(r.napr)}</b>
+   <span class="tag ${r.tip==='зимник'?'':'v'}">${r.tip==='зимник'?'❄ зимник (наземный)':'🚢 навигация (водный)'}</span>
+   <span class="tag" style="color:var(--dim);border-color:var(--line)">рейс #${r.id}</span></div>
+  ${chk.ok?'':`<div class="warn amb" style="font-size:11.5px;padding:7px 10px">⚠️ Вне сезона: ${esc(chk.why)}</div>`}
+  <div class="rdates">Выезд: <b style="color:var(--ink)">${fmtDate(r.data)}</b><br>Прибытие: ${plus3(r.data)} · ${esc(r.napr)}, ${esc(d.ad||'—')}</div>
+  <div class="rpath"><b style="color:var(--mut)">${esc(way)}</b><br>${esc(via)}</div>
+  <div class="ml"><span>Вес</span><b>${kg(r.g)} / ${kg(r.lim_g)} кг · свободно ${kg(r.lim_g-r.g)} кг</b></div>
+  <div class="meter"><i style="width:${Math.min(100,r.g/r.lim_g*100)}%;background:${c}"></i></div>
+  <div class="ml" style="margin-top:8px"><span>Объём</span><b>${m3(r.v)} / ${m3(r.lim_v)} м³ · свободно ${m3(r.lim_v-r.v)} м³</b></div>
+  <div class="meter"><i class="hatch" style="width:${Math.min(100,r.v/r.lim_v*100)}%;--mc:${c}"></i></div>
+  <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--mut)">Подтверждённые заявки (${zs.length})</div>
+  ${zs.length?zs.map(z=>`<div class="rz"><span class="mono">${esc(z.nomer)}</span><span>${esc(z.imya)}</span><span class="sp"></span><span class="mono">${kg(z.g)} кг · ${m3(z.v)} м³</span><button class="btn btn-s btn-d" data-act="cancel" data-n="${esc(z.nomer)}">Отмена</button></div>`).join(''):'<p class="note" style="margin:6px 0">Пока пусто — назначьте заявки из очереди.</p>'}
+  <div class="occ"><button class="btn btn-s btn-g" data-act="occtoggle" data-id="${r.id}">${op?'▾':'▸'} Демо-занятость (для тестов)</button>
+   ${op?`<div class="row" style="margin-top:10px">
+    <div class="frow"><label class="f">Занято, кг</label><input type="text" inputmode="decimal" id="occG${r.id}" value="${String(r.g/1000).replace('.',',')}"></div>
+    <div class="frow"><label class="f">Занято, м³</label><input type="text" inputmode="decimal" id="occV${r.id}" value="${String(r.v/1e6).replace('.',',')}"></div>
+    <button class="btn btn-s" data-act="occapply" data-id="${r.id}">Применить</button></div>
+   <div class="presets"><button class="btn btn-s btn-g" data-act="occpreset" data-id="${r.id}" data-p="empty">Пустой</button>
+   <button class="btn btn-s btn-g" data-act="occpreset" data-id="${r.id}" data-p="race">Свободно 100 кг / 0,30 м³</button>
+   <button class="btn btn-s btn-g" data-act="occpreset" data-id="${r.id}" data-p="full">Под завязку</button></div>`:''}</div>
+  <div class="rfoot"><button class="btn btn-s" data-act="passport" data-n="${esc(r.napr)}">🗺 Паспорт направления</button>
+   <button class="btn btn-s btn-d" data-act="delreys" data-id="${r.id}">Удалить рейс</button></div></div>`}).join('')
+ :'<div class="empty card" style="grid-column:1/-1"><span class="e">🛫</span>Рейсов пока нет — создайте первый на карте или в форме выше.</div>'}
+function renderArch(){const l=S.zs.filter(z=>['ОТКЛОНЕНА','ОТМЕНЕНА'].includes(z.status)).sort((a,b)=>pd(b.created_at)-pd(a.created_at));
+ $('#archCount').textContent=l.length;
+ $('#archList').innerHTML=l.length?l.map(z=>`<div class="qrow" style="cursor:default"><span></span>
+  <div><span class="qn">${esc(z.nomer)}</span> ${stChip(z.status)} <span class="tag">${esc(z.napr)}</span><div class="qi">${esc(z.imya)} · ${fmtShort(z.created_at)}</div></div>
+  <div class="qs"><b>${money(z.itogo)}</b>${kg(z.g)} кг · ${m3(z.v)} м³</div>
+  <div class="qacts"><button class="btn btn-s" data-act="open" data-n="${esc(z.nomer)}">Детали</button><button class="btn btn-s btn-d" data-act="delz" data-n="${esc(z.nomer)}">Удалить</button></div></div>`).join('')
+ :'<div class="empty">Архив пуст.</div>'}
+function renderAll(){renderConn();renderKPI();renderMap();renderChart();renderRNapr();renderQDir();renderQueue();renderReys();renderArch();
+ $('#lastUpd').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU')+' · автообновление каждые 10 с';
+ if(drawerNomer){const z=S.zs.find(x=>x.nomer===drawerNomer);if(z)openDrawer(zDetail(z),drawerNomer);else closeDrawer()}
+ if(asgNomer)renderAsgList();
+ if(passDir&&modalOn){const box=$('#pTips');if(box)validateP()}}
+
+/* ================= карточка заявки ================= */
+function zDetail(z){const r=z.reys_id?S.reysy.find(x=>x.id===z.reys_id):null,st=z.status;
+ return `<h3 style="padding-right:40px">Заявка <span class="mono" style="color:var(--cyn)">${esc(z.nomer)}</span></h3>
+ <div style="margin:6px 0 4px">${stChip(st)} <span class="tag">${esc(z.napr)}</span></div>
+ <div class="tl">
+  <div class="t done"><span class="td"></span><div class="tt">Создана<small>${fmtDate(z.created_at)}</small></div></div>
+  <div class="t ${st==='НА РАССМОТРЕНИИ'?'act':'done'}"><span class="td"></span><div class="tt">На рассмотрении<small>${st==='НА РАССМОТРЕНИИ'?'ожидает решения':'обработана'}</small></div></div>
+  ${st==='НА РАССМОТРЕНИИ'?'<div class="t"><span class="td"></span><div class="tt" style="color:var(--dim)">Решение диспетчера</div></div>':`<div class="t ${st==='ПОДТВЕРЖДЕНА'?'done':'bad'}"><span class="td"></span><div class="tt">${esc(st)}</div></div>`}</div>
+ <div class="srow"><span>Отправитель</span><b>${esc(z.imya)}</b></div>
+ <div class="srow"><span>Контакт</span><b style="font-family:var(--sans)">${esc(z.kont)}</b></div>
+ <div class="srow"><span>Аккаунт</span><b style="font-family:var(--sans)">${esc(z.email||'гость')}</b></div>
+ <div class="srow"><span>Вес / объём</span><b>${kg(z.g)} кг · ${m3(z.v)} м³</b></div>
+ <div class="srow"><span>Товары</span><b>${money(z.tovary)}</b></div>
+ <div class="srow"><span>Доставка</span><b>${money(z.dostavka)}</b></div>
+ <div class="srow"><span>Итого</span><b style="color:var(--grn);font-size:16px">${money(z.itogo)}</b></div>
+ <div style="margin:12px 0 6px;font-weight:700;font-size:13px">Состав (${sostArr(z).length})</div>
+ <div class="sost">${sostArr(z).map(s=>`<div>· ${esc(s)}</div>`).join('')||'—'}</div>
+ ${r?`<div class="predline">🚚 Рейс #${r.id}: <b>${fmtDate(r.data)}</b><br>${esc(tipFull(r.tip))}<br>📅 Прибытие: <b>${plus3(r.data)}</b></div>`:''}
+ <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">
+ <button class="btn btn-s" data-act="passport" data-n="${esc(z.napr)}">🗺 Пути направления</button>
+ ${st==='НА РАССМОТРЕНИИ'?`<button class="btn btn-s btn-p" data-act="assign" data-n="${esc(z.nomer)}">Назначить…</button><button class="btn btn-s btn-d" data-act="reject" data-n="${esc(z.nomer)}">Отклонить</button>`:''}
+ ${st==='ПОДТВЕРЖДЕНА'?`<button class="btn btn-s btn-d" data-act="cancel" data-n="${esc(z.nomer)}">Отменить заявку</button>`:''}
+ ${['ОТКЛОНЕНА','ОТМЕНЕНА'].includes(st)?`<button class="btn btn-s btn-d" data-act="delz" data-n="${esc(z.nomer)}">Удалить запись</button>`:''}</div>`}
+
+/* ================= назначение рейса ================= */
+function assignModal(n){const z=S.zs.find(x=>x.nomer===n);if(!z)return;asgNomer=n;passDir=null;
+ openModal(`<h3>Назначить рейс · <span class="mono" style="color:var(--cyn)">${esc(n)}</span></h3>
+ <p class="msub">${esc(z.napr)} · груз <b class="mono">${kg(z.g)} кг / ${m3(z.v)} м³</b> · ${esc(z.imya)}. Сервер повторно проверит оба остатка при подтверждении.</p>
+ <div id="asgErr"></div><div id="asgList"></div>
+ <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn" data-act="mclose">Отмена</button>
+ <button class="btn btn-p" id="asgGo" data-act="asggo">Подтвердить</button></div>`);
+ renderAsgList()}
+function renderAsgList(){if(!asgNomer)return;const z=S.zs.find(x=>x.nomer===asgNomer),box=$('#asgList');
+ if(!z||!box){if(!z)closeModal();return}
+ const prev=box.querySelector('input[name="asgR"]:checked')?.value;
+ const rs=reysOf(z.napr);
+ if(!rs.length){box.innerHTML=`<div class="warn bad">⛔ Рейсов по направлению нет. Откройте паспорт направления и создайте рейс — карта подскажет, какие пути доступны.</div>
+  <button class="btn btn-s" data-act="passport" data-n="${esc(z.napr)}">🗺 Создать рейс в ${esc(z.napr)}</button>`;$('#asgGo').disabled=true;return}
+ let first=null;
+ box.innerHTML=rs.map(r=>{const fg=r.lim_g-r.g,fv=r.lim_v-r.v,okg=z.g<=fg,okv=z.v<=fv,fit=okg&&okv;
+  if(fit&&first===null)first=r.id;
+  const why=!okg&&!okv?'не хватает веса и объёма':!okg?'не хватает '+kg(z.g-fg)+' кг':'не хватает '+m3(z.v-fv)+' м³';
+  const sc=checkRoute(z.napr,r.tip,r.data);
+  return `<label class="asg ${fit?'fit':'nofit'}"><input type="radio" name="asgR" value="${r.id}"${fit?'':' disabled'}>
+  <div class="sp"><b>${fmtDate(r.data)}</b> · рейс #${r.id}<small>${esc(tipShort(r.tip))} · свободно ${kg(fg)} кг / ${m3(fv)} м³${sc.ok?'':' · ⚠ вне сезона'}</small></div>
+  <span class="fitb ${fit?'y':'n'}">${fit?'✓ ПОДХОДИТ':'✗ '+why.toUpperCase()}</span></label>`}).join('');
+ const keep=prev?box.querySelector(`input[value="${prev}"]:not([disabled])`):null;
+ const pick=keep||(first!==null?box.querySelector(`input[value="${first}"]`):null);
+ if(pick)pick.checked=true;
+ $('#asgGo').disabled=first===null}
+async function asgGo(){const sel=$('#asgList input[name="asgR"]:checked');if(!sel||!asgNomer)return;
+ const n=asgNomer,rid=N(sel.value),btn=$('#asgGo');
+ btn.disabled=true;btn.innerHTML='<span class="spin"></span> Резервируем…';
+ const r=await api('naznachit',{nomer:n,reys_id:rid});
+ if(r.error){btn.disabled=false;btn.textContent='Подтвердить';
+  $('#asgErr').innerHTML=`<div class="warn bad">⛔ ${esc(r.error)} Ниже — актуальные рейсы: выберите другую дату и подтвердите заново.</div>`;
+  await refresh();renderAsgList();return}
+ const z=S.zs.find(x=>x.nomer===n),rr=S.reysy.find(x=>x.id===rid);
+ if(z){z.status='ПОДТВЕРЖДЕНА';z.reys_id=rid;if(rr){rr.g+=z.g;rr.v+=z.v}}
+ S.sel.delete(n);closeModal();renderAll();toast('ok',`${n} подтверждена → рейс #${rid}${rr?' ('+fmtShort(rr.data)+')':''}`);refresh()}
+
+/* ================= действия ================= */
+async function bulkAssign(){const list=pend().filter(z=>S.sel.has(z.nomer));if(!list.length)return;
+ S.busy=true;renderQueue();let ok=0,fail=0;
+ for(const z of list){const r=pred(z.napr,z.g,z.v);
+  if(!r){fail++;toast('warn',`${z.nomer}: нет подходящего рейса — создайте рейс ${z.napr} на карте`);continue}
+  const res=await api('naznachit',{nomer:z.nomer,reys_id:r.id});
+  if(res.ok){ok++;S.sel.delete(z.nomer);z.status='ПОДТВЕРЖДЕНА';z.reys_id=r.id;r.g+=z.g;r.v+=z.v;renderAll()}
+  else{fail++;toast('err',`${z.nomer}: ${res.error}`)}}
+ S.busy=false;renderAll();refresh();toast(ok?'ok':'warn',`Назначено: ${ok}${fail?` · не прошло: ${fail}`:''}`)}
+async function bulkReject(){const list=pend().filter(z=>S.sel.has(z.nomer));if(!list.length)return;
+ if(!await confirmBox('Отклонить выбранные?',`Заявок: ${list.length}. Заказчики увидят статус ОТКЛОНЕНА.`,'Отклонить'))return;
+ S.busy=true;renderQueue();let ok=0;
+ for(const z of list){const r=await api('otklonit',{nomer:z.nomer});if(r.ok){ok++;z.status='ОТКЛОНЕНА';S.sel.delete(z.nomer)}}
+ S.busy=false;renderAll();refresh();toast('ok','Отклонено: '+ok)}
+async function rejectOne(n){if(!await confirmBox('Отклонить заявку?',n+' — статус станет ОТКЛОНЕНА.','Отклонить'))return;
+ const r=await api('otklonit',{nomer:n});if(r.error)return toast('err',r.error);
+ const z=S.zs.find(x=>x.nomer===n);if(z)z.status='ОТКЛОНЕНА';S.sel.delete(n);renderAll();refresh();toast('ok',n+' отклонена')}
+async function cancelOne(n){if(!await confirmBox('Отменить заявку?',n+' — вес и объём вернутся в остатки рейса. Повторная отмена ничего не меняет.','Отменить заявку'))return;
+ const r=await api('otmena',{nomer:n});if(r.error)return toast('err',r.error);
+ const z=S.zs.find(x=>x.nomer===n);
+ if(z&&z.status==='ПОДТВЕРЖДЕНА'){const rr=S.reysy.find(x=>x.id===z.reys_id);
+  if(rr){rr.g=Math.max(0,rr.g-z.g);rr.v=Math.max(0,rr.v-z.v)}z.status='ОТМЕНЕНА';z.reys_id=null}
+ renderAll();refresh();toast('ok',r.note?n+': '+r.note:n+' отменена — место возвращено')}
+async function delZ(n){if(!await confirmBox('Удалить запись?',n+' будет удалена безвозвратно.','Удалить'))return;
+ const r=await api('udalit_zayavku',{nomer:n});if(r.error)return toast('err',r.error);
+ S.zs=S.zs.filter(z=>z.nomer!==n);closeDrawer();renderAll();refresh();toast('ok','Запись удалена')}
+async function delReys(id){if(!await confirmBox('Удалить рейс #'+id+'?','Если на рейсе есть подтверждённые заявки, сервер запретит удаление.','Удалить рейс'))return;
+ const r=await api('udalit_reys',{id});if(r.error)return toast('err',r.error);
+ const nm=passDir;S.reysy=S.reysy.filter(x=>x.id!==id);renderAll();await refresh();
+ if(nm&&modalOn)passport(nm);toast('ok','Рейс удалён')}
+async function occApply(id){const r0=S.reysy.find(x=>x.id===id);if(!r0)return;
+ const g=Math.round(num($('#occG'+id).value,0)*1000),v=Math.round(num($('#occV'+id).value,0)*1e6);
+ if(g<0||v<0)return toast('err','Занятость не может быть отрицательной.');
+ const r=await api('ust_zanyato',{id,g,v});if(r.error)return toast('err',r.error);
+ r0.g=Math.max(0,Math.min(g,r0.lim_g));r0.v=Math.max(0,Math.min(v,r0.lim_v));
+ renderAll();refresh();toast('ok',`Рейс #${id}: занятость ${kg(r0.g)} кг / ${m3(r0.v)} м³`)}
+async function occPreset(id,p){const r0=S.reysy.find(x=>x.id===id);if(!r0)return;
+ let g=0,v=0;if(p==='full'){g=r0.lim_g;v=r0.lim_v}if(p==='race'){g=Math.max(0,r0.lim_g-100000);v=Math.max(0,r0.lim_v-300000)}
+ const r=await api('ust_zanyato',{id,g,v});if(r.error)return toast('err',r.error);
+ r0.g=g;r0.v=v;renderAll();refresh();
+ toast('ok',p==='race'?`Рейс #${id}: свободно 100 кг / 0,30 м³ — можно проверять гонку двух вкладок`:`Рейс #${id}: занятость обновлена`)}
+async function doSbros(){if(!await confirmBox('Сбросить к демо-данным?','Все заявки будут удалены, рейсы пересозданы: 14 рейсов, первый Верхоянска заполнен 3 900 кг / 15,85 м³.','Сбросить'))return;
+ const r=await api('sbros');if(r.error)return toast('err',r.error);
+ S.sel.clear();await refresh();toast('ok','Демо-данные восстановлены')}
+
+/* ================= сессия ================= */
+function showApp(v){$('#gate').hidden=v;$('#app').hidden=!v;$('#refBtn').hidden=!v;$('#outBtn').hidden=!v;
+ if(v)$$('#app .rv').forEach((el,i)=>setTimeout(()=>el.classList.add('on'),40+i*60))}
+function forceGate(){S.token='';LS.del('sp_dtok');showApp(false);closeModal();closeDrawer();toast('warn','Сессия истекла — войдите снова.')}
+async function doLogin(){const b=$('#gBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Вход…';$('#gErr').textContent='';
+ const r=await api('disp_login',{login:$('#gLogin').value,pass:$('#gPass').value});
+ b.disabled=false;b.textContent='Войти';
+ if(r.error){$('#gErr').textContent=r.error;return}
+ S.token=r.token;LS.set('sp_dtok',S.token);showApp(true);toast('ok','Добро пожаловать, диспетчер.');await refresh()}
+async function doLogout(){await api('logout');S.token='';LS.del('sp_dtok');showApp(false);toast('ok','Вы вышли из закрытой зоны.')}
+async function refresh(){if(!S.token)return;const st=await api('state');if(st.error)return;
+ S.engine=st.engine;S.reysy=(st.reysy||[]).map(nr);S.zs=(st.zayavki||[]).map(nz);renderAll()}
+async function connect(){const inf=await api('info');if(!inf.error){S.engine=inf.engine;S.path=inf.path||''}
+ if(S.token){const me=await api('me');
+  if(me.ok&&me.user.role==='disp'){showApp(true);await refresh()}else{S.token='';LS.del('sp_dtok');showApp(false)}}
+ else showApp(false);
+ renderConn()}
+async function enterDemo(){S.demo=true;LS.set('sp_demo',true);S.token='';LS.del('sp_dtok');setOffline(false);
+ toast('warn','Демо-режим: данные только в этом браузере. Войдите: dispetcher / disp2024.');showApp(false);await connect()}
+async function exitDemo(){S.demo=false;LS.set('sp_demo',false);S.token='';LS.del('sp_dtok');showApp(false);await connect()}
+
+/* ================= события ================= */
+document.addEventListener('click',async e=>{
+ if(e.target.closest('input,select,textarea,label'))return;
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ const a=el.dataset.act,n=el.dataset.n,id=N(el.dataset.id);
+ switch(a){
+ case 'conn':connPop();break;
+ case 'recon':$('#connPopEl')?.remove();toast('ok','Переподключаемся…');await connect();break;
+ case 'demo':$('#connPopEl')?.remove();await enterDemo();break;
+ case 'exitdemo':$('#connPopEl')?.remove();await exitDemo();break;
+ case 'eye':{const i=$('#gPass');i.type=i.type==='password'?'text':'password';break}
+ case 'login':await doLogin();break;
+ case 'logout':await doLogout();break;
+ case 'refresh':{const b=$('#refBtn');b.innerHTML='<span class="spin"></span>';await refresh();b.textContent='⟳ Обновить';toast('ok','Данные обновлены');break}
+ case 'gomap':$('#mapAnchor').scrollIntoView({behavior:'smooth',block:'start'});break;
+ case 'mf':S.mf=el.dataset.f;renderMap();break;
+ case 'mreset':S.mf='all';S.mRoad=S.mWater=S.mLabels=true;S.mSeason='now';S.mapSel='';
+  $('#mRoad').checked=$('#mWater').checked=$('#mLabels').checked=true;$('#mSeason').value='now';renderMap();toast('ok','Вид карты сброшен');break;
+ case 'passport':closeDrawer();passport(n);break;
+ case 'pqueue':S.qdir=n;closeModal();renderQDir();renderQueue();
+  document.querySelector('#queueCount').closest('.shead').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('ok','Очередь отфильтрована: '+n);break;
+ case 'pwin':{const t=nextWindow(passDir,S.pTip);$('#pDate').value=locDate(t);validateP();
+  toast('ok','Подобрана ближайшая доступная дата');break}
+ case 'pcreate':await pCreate();break;
+ case 'rwin':{const t=nextWindow($('#rNapr').value,$('#rTip').value);$('#rData').value=locDate(t);validateR();
+  toast('ok','Подобрана ближайшая доступная дата');break}
+ case 'mclose':closeModal();break;
+ case 'dclose':closeDrawer();break;
+ case 'open':{const z=S.zs.find(x=>x.nomer===n);if(z)openDrawer(zDetail(z),n);break}
+ case 'assign':closeDrawer();assignModal(n);break;
+ case 'asggo':await asgGo();break;
+ case 'reject':await rejectOne(n);break;
+ case 'cancel':await cancelOne(n);break;
+ case 'delz':await delZ(n);break;
+ case 'bulkasg':await bulkAssign();break;
+ case 'bulkrej':await bulkReject();break;
+ case 'bulkclr':S.sel.clear();renderQueue();break;
+ case 'create':await createReys();break;
+ case 'sbros':await doSbros();break;
+ case 'delreys':await delReys(id);break;
+ case 'occtoggle':S.occ.has(id)?S.occ.delete(id):S.occ.add(id);renderReys();break;
+ case 'occapply':await occApply(id);break;
+ case 'occpreset':await occPreset(id,el.dataset.p);break}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.in==='q'){S.q=t.value;renderQueue()}
+ if(['rKg','rV'].includes(t.id))validateR();
+ if(['pKg','pV'].includes(t.id))validateP()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.in==='qdir'){S.qdir=t.value;renderQueue()}
+ if(t.dataset.in==='sel'){t.checked?S.sel.add(t.dataset.n):S.sel.delete(t.dataset.n);renderQueue()}
+ if(t.dataset.in==='selall'){const l=qList();l.forEach(z=>t.checked?S.sel.add(z.nomer):S.sel.delete(z.nomer));renderQueue()}
+ if(t.dataset.in==='mroad'){S.mRoad=t.checked;renderMap()}
+ if(t.dataset.in==='mwater'){S.mWater=t.checked;renderMap()}
+ if(t.dataset.in==='mlabels'){S.mLabels=t.checked;renderMap()}
+ if(t.dataset.in==='mseason'){S.mSeason=t.value;renderMap()}
+ if(t.dataset.in==='rnapr'){S.mapSel=t.value;renderMap();renderRInfra()}
+ if(t.dataset.in==='rtip'||t.dataset.in==='rdate')validateR();
+ if(t.dataset.in==='ptip'){S.pTip=t.value;renderPTips();
+  const d=nextWindow(passDir,S.pTip);$('#pDate').value=locDate(d);validateP()}
+ if(t.dataset.in==='pdate')validateP()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(modalOn)closeModal();else if(!$('#drawer').hidden)closeDrawer();else $('#connPopEl')?.remove()}
+ if(e.key==='Enter'&&(e.target.id==='gLogin'||e.target.id==='gPass'))doLogin()});
+document.addEventListener('click',e=>{if(!e.target.closest('#connBtn'))$('#connPopEl')?.remove()});
+
+/* ================= снег ================= */
+(function(){const cv=$('#snow'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let W,H,f=[],run=true,t=0;const DPR=Math.min(1.5,devicePixelRatio||1);
+ function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  const n=RM?0:Math.min(120,Math.round(W/12));f=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.9,s:.35+Math.random()*.85,ph:Math.random()*6.28,a:.35+Math.random()*.5}))}
+ size();addEventListener('resize',size);
+ document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run&&!RM)requestAnimationFrame(loop)});
+ function loop(){if(!run)return;t+=.016;cx.clearRect(0,0,W,H);const w=Math.sin(t*.25)*.35;
+  for(const p of f){p.y+=p.s;p.x+=Math.sin(t+p.ph)*.3+w;
+   if(p.y>H+4){p.y=-4;p.x=Math.random()*W}if(p.x>W+4)p.x=-4;if(p.x<-4)p.x=W+4;
+   cx.globalAlpha=p.a;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fillStyle='#dfeeff';cx.fill()}
+  cx.globalAlpha=1;requestAnimationFrame(loop)}
+ if(!RM)requestAnimationFrame(loop)})();
+
+/* ================= старт ================= */
+(function init(){
+ const d=new Date(Date.now()+7*864e5);
+ $('#rData').value=locDate(new Date(d.getFullYear(),d.getMonth(),d.getDate(),10,0));
+ renderMap();renderRNapr();
+ connect();
+ setInterval(()=>{if(!document.hidden&&S.token&&!S.offline)refresh()},10000)})();
+})();
 </script>
-</body></html>
+</body>
+</html>
